@@ -39,6 +39,15 @@ class Rules(unittest.TestCase):
                   "In conclusion, it works.", "It's important to note that it runs daily.", "Feel free to ask."):
             self.assertIn(("residue", "strong"), cats(s), s)
 
+    def test_prompt_echo(self):
+        for s in ("As requested, the flag is on.", "Here is the updated setup section.",
+                  "I have added a verbose flag.", "This section has been updated to reflect the change.",
+                  "It retries twice, per the prompt."):
+            self.assertIn(("residue", "strong"), cats(s), s)
+        for s in ("The server sends the requested file.", "Here is the config file.",
+                  "I have a question about the flag.", "This page has been moved."):
+            self.assertNotIn("residue", categories(s), s)
+
     def test_contrast(self):
         self.assertIn(("contrast", "strong"), cats("It's not just a tool but a way of life."))
         self.assertIn(("contrast", "strong"), cats("It's not a bug, it's a feature."))

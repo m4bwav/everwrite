@@ -4,6 +4,16 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · Release 1.6.0
+- because: C-20261204-1
+- files: plugin.json, .claude-plugin/plugin.json (version)
+- Version 1.5.0 to 1.6.0, tag v1.6.0. Minor: four prompt-echo `residue` rules.
+
+### C-20261204-1 · 2026-12-04 · Prompt echo rules
+- because: R-20261204-1
+- files: scripts/tells.py (four strong `residue` rules), scripts/test_tells.py (test_prompt_echo)
+- Flags prose that narrates the request that produced it. 0 new hits on 37,750 words of READMEs.
+
 ### C-20261121-2 · 2026-11-21 · Release 1.5.0
 - because: C-20261121-1
 - files: plugin.json, .claude-plugin/plugin.json (version)
