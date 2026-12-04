@@ -59,6 +59,12 @@ RULES = [
     ("residue", "strong", r"\b(?:happy|glad) to help\b|\bfeel free to\b|\bdon'?t hesitate to\b|\b(?:excited|thrilled) to (?:share|announce)\b", "say it directly"),
     ("residue", "strong", r"\bhope (?:this|my) (?:message |email |note )?finds you well\b|\bhope you'?re (?:doing )?well\b", "open with the reason for writing"),
     ("residue", "strong", r"\bas of my (?:last|latest) (?:knowledge |training )?(?:update|cutoff)\b|\bas an AI(?: language model)?\b", "delete the disclaimer"),
+    # Prompt echo: the file narrates the request that produced it (rule idea from github/awesome-copilot
+    # instructions/exclude-prompt-data.instructions.md, MIT; patterns written here).
+    ("residue", "strong", r"\bas (?:you )?requested\b|\bper (?:the|your) (?:prompt|request|instructions)\b|\bas (?:instructed|specified) in the prompt\b", "delete the reference to the request"),
+    ("residue", "strong", r"\bhere (?:is|are) (?:the |your )(?:updated|revised|rewritten|corrected|new|final|improved)\b", "start with the content"),
+    ("residue", "strong", r"\bI(?:'ve| have) (?:now |also )?(?:added|updated|revised|rewritten|removed|made the changes)\b", "write the result, not the edit"),
+    ("residue", "strong", r"\bthis (?:section|document|file|page|readme|guide) has been (?:updated|revised|rewritten|modified) to\b", "write it as if it always said this"),
     ("residue", "strong", r"\bbased on (?:the )?available information\b|\bnot (?:widely|publicly|readily) (?:available|documented|disclosed)\b|\bmaintains a low profile\b", "say what the source does not show, or cut"),
 
     ("markup", "strong", r"contentReference\[|oaicite|oai_citation|turn\d+(?:search|image|news|file)\d+", "chatbot citation residue"),

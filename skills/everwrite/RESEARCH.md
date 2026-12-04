@@ -78,6 +78,15 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 
 ## Findings log
 
+### R-20261204-1 · 2026-12-04 · Prompt echo: files that narrate the request
+- Source: github/awesome-copilot `instructions/exclude-prompt-data.instructions.md` (MIT): a file should hold only the result, never the prompt, its rationale or an acknowledgment that it was applied.
+- Gap: the checker passed a sample holding "As requested", "Here is the updated", "I have added", "per the prompt" and "This section has been updated to" with 0 hits.
+- Shipped, strong `residue`: references to the request, "here is the updated/revised...", "I have added/updated...", "this section has been updated to".
+- Measured: sample 0 to 5 strong hits; 0 new hits on 37,750 words across 80 READMEs on owner-pc (255 hits before and after).
+- Not covered: change-narrating code comments ("# Added validation as requested"), since the checker blanks code. Prose only.
+- Magnitude: 0.1
+- applied: C-20261204-1
+
 ### R-20261120-2 · 2026-11-20 · Quiet scheduled check
 - Summary: no new primary source on AI-writing tells since 11-08 beyond what R-20261119-1 and R-20261120-1 already took in. Wikipedia's Signs of AI writing still frames tells as indicators, not proof, and notes the shift to structural tells (rule of three, negative parallelism), both already in the checker. Humanizer/detector search returned vendor pages only (noisy). Tooling: nothing new. Testing: nothing new.
 - Track: subject, tooling, practice, testing
