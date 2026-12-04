@@ -78,6 +78,15 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 
 ## Findings log
 
+### R-20261204-1 · 2026-12-04 · Tooling: lean-comments, a code-comment rubric, measured and left out
+- Summary: github/awesome-copilot `skills/lean-comments` (MIT) is a prose rubric for source comments. Its rules: no comment by default, delete narration and stale TODO/FIXME markers, delete commented-out code, and run a prose skill only after a comment has earned its place. It names prose skills as the last step, so it sits beside everwrite, not in it. everwrite stays "Not for code" and `tells.py` keeps skipping comments.
+- Measured on owner-pc: 110 tracked scripts (54,373 lines) in 12 agent-written plugin repositories. They held 0 TODO/FIXME/XXX/HACK markers and 1 narration-pattern hit in 745 Python comment lines, and that hit explains an order instead of narrating. Nothing for a rule to catch today.
+- Revisit if: a code-comment checker is wanted (a testwright lint fits better than everwrite), or marker counts in agent-written scripts rise above zero.
+- Track: tooling
+- Sources: https://github.com/github/awesome-copilot/tree/main/skills/lean-comments
+- Magnitude: 0.05
+- applied: none
+
 ### R-20261204-1 · 2026-12-04 · Prompt echo: files that narrate the request
 - Source: github/awesome-copilot `instructions/exclude-prompt-data.instructions.md` (MIT): a file should hold only the result, never the prompt, its rationale or an acknowledgment that it was applied.
 - Gap: the checker passed a sample holding "As requested", "Here is the updated", "I have added", "per the prompt" and "This section has been updated to" with 0 hits.
