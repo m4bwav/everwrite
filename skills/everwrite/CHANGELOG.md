@@ -4,6 +4,16 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261213-2 · 2026-12-13 · Release 1.7.0
+- because: C-20261213-1
+- files: plugin.json, .claude-plugin/plugin.json (version)
+- Version 1.6.0 to 1.7.0, tag v1.7.0. Minor: `page-talk` rules.
+
+### C-20261213-1 · 2026-12-13 · Page-talk rules
+- because: harvest of taste-skill's copy-tells reference (github.com/Leonxlnx/taste-skill, MIT), first built as sitewright's `page-talk` audit rule
+- files: scripts/tells.py (`page-talk`: one strong, one weak rule), scripts/test_tells.py (test_page_talk)
+- Flags a page that narrates itself: a pitch announced instead of made ("what sets us apart", "why choose us"), the reader steered round the page ("scroll down to", "below, you'll find"). 0 hits on 181 READMEs.
+
 ### C-20261204-2 · 2026-12-04 · Release 1.6.0
 - because: C-20261204-1
 - files: plugin.json, .claude-plugin/plugin.json (version)

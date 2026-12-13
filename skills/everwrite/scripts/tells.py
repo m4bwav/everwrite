@@ -122,6 +122,9 @@ RULES = [
     # Pinker, The Sense of Style, ch. 2 (metadiscourse: the text as the subject). Flag roadmap: skipped in the opening
     # paragraph of a long section, where Armstrong (Thinking Like a Writer, ch. 3) wants a map of the parts.
     ("announcer", "weak", r"\bthis (?:section|document|page|post|article|guide|chapter|essay|paper|report|tutorial) (?:will )?(?:introduces?|discuss(?:es)?|covers?|describes?|explains?|outlines?|explores?|presents?|reviews?|summari[sz]es?|demonstrates?|examines?|walks? (?:you )?through|looks? at)\b|\bin (?:this|the following|the next) (?:section|document|post|article|guide|essay|chapter|paper|report|tutorial),? (?:I|we) (?:will|'ll|are going to)\b|\bthe (?:following|next|previous|preceding) (?:section|chapter|paragraphs?) (?:will )?(?:shows?|describes?|explains?|covers?|discuss(?:es)?|presents?|outlines?|reviews?)\b", "fold the topic into the subject and say the point", "roadmap"),
+    # A page that narrates itself to the reader: a pitch announced instead of made, the reader steered round the page.
+    ("page-talk", "strong", r"\bwhat (?:makes|sets) us (?:apart|different|unique|special)\b|\bhere'?s what makes (?:us|our)\b|\bwhy choose us\b|\bscroll down (?:to|for)\b", "make the pitch: name the difference itself"),
+    ("page-talk", "weak", r"\bbelow,? you(?:'ll| will| can) (?:find|see|read)\b|\bhere are (?:\d+|two|three|four|five|six|seven|ten) (?:reasons|ways|things)\b|\bwe'?ve put together\b", "cut the tour; start with the content"),
     ("announcer", "weak", r"\bin regard(?:s)? to\b|\bso far as [^.!?]{1,40} is concerned\b", "fold the topic into the subject and say the point"),
     ("announcer", "weak", r"\b(?:has|have) been (?:observed|noted|found|shown|reported) to\b|\bit (?:has been|is|was) (?:noted|observed|reported) that\b", "state the fact; name the source if it matters"),
 

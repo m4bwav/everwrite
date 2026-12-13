@@ -48,6 +48,16 @@ class Rules(unittest.TestCase):
                   "I have a question about the flag.", "This page has been moved."):
             self.assertNotIn("residue", categories(s), s)
 
+    def test_page_talk(self):
+        for s in ("Here's what makes us different: we care.", "See what sets us apart.", "Why Choose Us?",
+                  "Scroll down to see our services."):
+            self.assertIn(("page-talk", "strong"), cats(s), s)
+        for s in ("Below, you'll find our prices.", "Here are three reasons to switch.", "We've put together a list."):
+            self.assertIn(("page-talk", "weak"), cats(s), s)
+        for s in ("The clinic is open on Saturdays.", "Scroll the log down and read the last error.",
+                  "What makes the cache fast is the index.", "The list below has three items."):
+            self.assertNotIn("page-talk", categories(s), s)
+
     def test_contrast(self):
         self.assertIn(("contrast", "strong"), cats("It's not just a tool but a way of life."))
         self.assertIn(("contrast", "strong"), cats("It's not a bug, it's a feature."))
