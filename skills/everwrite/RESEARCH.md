@@ -305,3 +305,24 @@ Newest first. One entry per material finding; a quiet refresh gets one entry say
 - Magnitude: n/a (initial)
 - Applied: C-20260821-1
 <!-- tells: on -->
+
+### R-20261217-1 · 2026-12-17 · Why is AI-generated language so hard to understand?
+- Summary: Across nine frontier models, AI text uses more inanimate subjects with animate verbs ('the data suggests', 'the policy seeks'), more low-frequency n-grams, longer syntactic dependencies, stacked nouns and reduced object relatives than human text. Candidate tells for the checker: inanimate-subject-plus-agent-verb and noun stacks.
+- Track: subject
+- Sources: https://arxiv.org/abs/2610.29162
+- Magnitude: minor
+- Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-keepers.json)
+
+### R-20261217-2 · 2026-12-17 · Natural in form, artificial in meaning: AI writing at book scale
+- Summary: Long-range statistics do not separate AI from human books; narrower vocabulary, regular token repetition and revisiting ideas instead of adding new ones do. Supports a 'says it again' check at document scale.
+- Track: subject
+- Sources: https://arxiv.org/abs/2612.06971
+- Magnitude: minor
+- Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-keepers.json)
+
+### R-20261217-3 · 2026-12-17 · AI-generated language remains systematically distinguishable from human communication (PNAS)
+- Summary: CHAT framework: detectability plus semantic similarity plus interpretable style and topic markers; LLM text stays distinguishable across models. Background evidence that the tells are stable, not a new rule.
+- Track: subject
+- Sources: https://doi.org/10.1073/pnas.2531748123
+- Magnitude: minor
+- Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-keepers.json)
