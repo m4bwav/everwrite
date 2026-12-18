@@ -65,6 +65,9 @@ RULES = [
     ("residue", "strong", r"\bhere (?:is|are) (?:the |your )(?:updated|revised|rewritten|corrected|new|final|improved)\b", "start with the content"),
     ("residue", "strong", r"\bI(?:'ve| have) (?:now |also )?(?:added|updated|revised|rewritten|removed|made the changes)\b", "write the result, not the edit"),
     ("residue", "strong", r"\bthis (?:section|document|file|page|readme|guide) has been (?:updated|revised|rewritten|modified) to\b", "write it as if it always said this"),
+    # Procedural statements (Wikipedia, Signs of AI writing, section added 2026-12-14): an edit summary that
+    # names what it kept or avoided, "while preserving the original structure".
+    ("residue", "weak", r"\bwhile (?:preserving|retaining|keeping intact|maintaining) (?:the |all |its |their |existing |original )\w+|\b(?:preserved|retained) (?:the |all )?(?:original|existing) \w+", "say what changed; drop what stayed the same unless the reader expected it to change"),
     ("residue", "strong", r"\bbased on (?:the )?available information\b|\bnot (?:widely|publicly|readily) (?:available|documented|disclosed)\b|\bmaintains a low profile\b", "say what the source does not show, or cut"),
 
     ("markup", "strong", r"contentReference\[|oaicite|oai_citation|turn\d+(?:search|image|news|file)\d+", "chatbot citation residue"),
