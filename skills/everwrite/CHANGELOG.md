@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261218-1 · 2026-12-18 · Procedural statements: weak tell for "while preserving"
+- because: R-20261218-1
+- files: scripts/tells.py (residue rules, after prompt echo), references/patterns.md (Leftovers from the chat and the draft), RESEARCH.md
+- Flags edit summaries and PR text that report what was kept unchanged; weak, so it never fails a check on its own.
+
 ### C-20261213-2 · 2026-12-13 · Release 1.7.0
 - because: C-20261213-1
 - files: plugin.json, .claude-plugin/plugin.json (version)

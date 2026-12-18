@@ -78,6 +78,13 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Subject: Wikipedia adds procedural statements and draft-comment sections
+- Summary: Signs of AI writing had about 50 edits from 2026-11-20 to 2026-12-17 (MediaWiki API). New on 2026-12-14: "Specific mentions of preserved or retained information, avoided mistakes, and other procedural statements" (edit summaries that name what was kept or not changed, often with a canned assurance: "Revised X to improve Y while preserving Z"); draft notes broken out of Collaborative communication into their own section and called about the third or fourth most common indicator; the Mid-2026 to present hedging list (corrective framings: "rather than" source caveats, "does not establish", "should not be confused with") gained an example, dated to GPT-5.6 (July 2026). The Style subpage had no edits; Markup added "Omission of colon-letter strings" (Wikipedia markup only, not relevant here). Adopted: a weak `residue` rule in tells.py for "while preserving/retaining ..." and "preserved the original ...", with a patterns.md entry; the corrective framings stay under the existing weak "rather than" rule. Tooling: nothing new (blader/humanizer not rechecked this pass). Practice: nothing new. Testing: test_tells.py 41 tests pass with the new rule.
+- Track: subject, testing
+- Sources: https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing (sections 25, 28, 49), https://en.wikipedia.org/w/api.php?action=query&prop=revisions&titles=Wikipedia:Signs_of_AI_writing
+- Magnitude: 0.3
+- Applied: C-20261218-1
+
 ### R-20261204-1 · 2026-12-04 · Tooling: lean-comments, a code-comment rubric, measured and left out
 - Summary: github/awesome-copilot `skills/lean-comments` (MIT) is a prose rubric for source comments. Its rules: no comment by default, delete narration and stale TODO/FIXME markers, delete commented-out code, and run a prose skill only after a comment has earned its place. It names prose skills as the last step, so it sits beside everwrite, not in it. everwrite stays "Not for code" and `tells.py` keeps skipping comments.
 - Measured on owner-pc: 110 tracked scripts (54,373 lines) in 12 agent-written plugin repositories. They held 0 TODO/FIXME/XXX/HACK markers and 1 narration-pattern hit in 745 Python comment lines, and that hit explains an order instead of narrating. Nothing for a rule to catch today.

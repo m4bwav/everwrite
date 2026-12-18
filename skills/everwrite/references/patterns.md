@@ -96,6 +96,9 @@ Knowledge-limit guesses.
 - Before: "Details of her early life are not publicly available, suggesting she keeps a low profile. She likely grew up in a middle-class household."
 - After: "Her early life isn't documented in the sources." (Or cut the section.)
 
+Procedural statements (Wikipedia, 2026-12): an edit summary, commit message or PR description that names what it kept or avoided ("Revised the intro for clarity while preserving the original structure"). People rarely report what they did not touch; a prompt that said "keep Z" leaves it in the output.
+- Before: "Tightened the install section while preserving all existing steps and avoiding changes to the API." After: "Tightened the install section."
+
 Writing for the wrong reader (blader/humanizer 3.1.0): re-explaining what the reader already knows, or opening a reply by restating the user.
 - Before: "You mentioned that the build is slow. Builds compile every file, and slow builds cost time." After: "The build recompiles every file because the cache key includes the timestamp."
 

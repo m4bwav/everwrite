@@ -13,9 +13,9 @@
   "source": null,
   "topic": "the signs of AI-generated prose and how to write without them: pattern catalogues, humanizer skills, checkers, what current models still overuse",
   "tier": "fast",
-  "interval_days": 10.0,
-  "last_checked": "2026-11-20",
-  "next_due": "2026-12-02",
+  "interval_days": 6.67,
+  "last_checked": "2026-12-18",
+  "next_due": "2026-12-25",
   "verify_at_use": false,
   "volatile_claims": [
     {
@@ -50,13 +50,7 @@
     }
   ],
   "contradiction": null,
-  "events": [
-    {
-      "date": "2026-12-02",
-      "settle_days": 7.0,
-      "label": "EU AI Act Art. 50(2) grace period ends; Anthropic's retrofit target for older models; OpenAI text marking likely"
-    }
-  ],
+  "events": [],
   "streak": {
     "quiet": 0,
     "pinned_min": 0,
@@ -99,12 +93,18 @@
       "m": 0.05,
       "interval_after": 10.0,
       "note": "quiet; vendor humanizer pages noisy; cost: searches 2 · fetches 0 · tool calls 3"
+    },
+    {
+      "date": "2026-12-18",
+      "m": 0.3,
+      "interval_after": 6.67,
+      "note": "Wikipedia procedural-statements tell adopted as weak rule; cost: searches 0 · fetches 5 · tool calls 12"
     }
   ],
   "counts": {
     "learnings": 12,
     "changes": 19,
-    "research": 26,
+    "research": 27,
     "tests": 6
   },
   "consolidate_every": 25,
