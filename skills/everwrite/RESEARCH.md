@@ -326,3 +326,10 @@ Newest first. One entry per material finding; a quiet refresh gets one entry say
 - Sources: https://doi.org/10.1073/pnas.2531748123
 - Magnitude: minor
 - Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-keepers.json)
+
+### R-20261218-1 · 2026-12-18 · Humanized but Still True? Auditing Facts and Detection in AI-Text Humanizers
+- Summary: All 11 commercial AI-text humanizers changed or dropped numbers, dates, names or quoted spans in 35-65% of documents containing them (20%+ for numbers and names alone), and fact retention was unrelated to detector evasion. For everwrite: after any humanizing rewrite, run a check that every number, date, proper name and quotation in the source survives verbatim.
+- Track: subject
+- Sources: https://arxiv.org/abs/2611.00359
+- Magnitude: minor
+- Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-b1-keepers.json)
