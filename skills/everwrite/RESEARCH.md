@@ -86,7 +86,7 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 - Magnitude: 0.3
 - Applied: C-20261218-1
 
-### R-20261204-1 · 2026-12-04 · Tooling: lean-comments, a code-comment rubric, measured and left out
+### R-20261204-2 · 2026-12-04 · Tooling: lean-comments, a code-comment rubric, measured and left out
 - Summary: github/awesome-copilot `skills/lean-comments` (MIT) is a prose rubric for source comments. Its rules: no comment by default, delete narration and stale TODO/FIXME markers, delete commented-out code, and run a prose skill only after a comment has earned its place. It names prose skills as the last step, so it sits beside everwrite, not in it. everwrite stays "Not for code" and `tells.py` keeps skipping comments.
 - Measured on owner-pc: 110 tracked scripts (54,373 lines) in 12 agent-written plugin repositories. They held 0 TODO/FIXME/XXX/HACK markers and 1 narration-pattern hit in 745 Python comment lines, and that hit explains an order instead of narrating. Nothing for a rule to catch today.
 - Revisit if: a code-comment checker is wanted (a testwright lint fits better than everwrite), or marker counts in agent-written scripts rise above zero.
@@ -335,7 +335,7 @@ Newest first. One entry per material finding; a quiet refresh gets one entry say
 - Magnitude: minor
 - Applied: none (note from the institutions backfill, technique-harvest candidates/inst-2026-backfill-keepers.json)
 
-### R-20261218-1 · 2026-12-18 · Humanized but Still True? Auditing Facts and Detection in AI-Text Humanizers
+### R-20261218-2 · 2026-12-18 · Humanized but Still True? Auditing Facts and Detection in AI-Text Humanizers
 - Summary: All 11 commercial AI-text humanizers changed or dropped numbers, dates, names or quoted spans in 35-65% of documents containing them (20%+ for numbers and names alone), and fact retention was unrelated to detector evasion. For everwrite: after any humanizing rewrite, run a check that every number, date, proper name and quotation in the source survives verbatim.
 - Track: subject
 - Sources: https://arxiv.org/abs/2611.00359

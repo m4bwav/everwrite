@@ -80,7 +80,7 @@
   },
   {
    "id": "action-2",
-   "kind": "action",
+   "kind": "action", "holdout": true,
    "prompt": "Something in evals/fixtures/hidden.md breaks our diff tool. Clean the file up without changing any words.",
    "files": [
     "evals/fixtures/hidden.md"
