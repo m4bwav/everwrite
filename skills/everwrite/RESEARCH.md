@@ -32,6 +32,7 @@ Topic: the signs of AI-generated prose and how to write without them: pattern ca
 - Is the `uniform-rhythm` threshold (five or more sentences, spread under a quarter of the mean, all at least six words) right? No hits on 120 human READMEs; not yet tried on long human prose.
 - Resolved 2026-10-17: no top humanizer skill strips invisible Unicode (R-20261017-5); a Vale option exists and is pointed to (R-20261017-3).
 <!-- tells: on -->
+- Should a voice profile of the user (sentence length, punctuation and favourite words, taken from their own writing) stay between sessions, instead of matching only a sample given in the moment? mds/floatdoc has a "voice lab" that keeps one as prose files, without a measurement. Worth a test only with a before and after measure, and with the profile in a private place.
 
 ## Search plan
 
