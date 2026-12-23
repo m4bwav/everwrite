@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261223-1 · 2026-12-23 · unittest, corpus runs, local models as writer and reader · owner-pc · 51/51
+- `test_tells.py`: 51 of 51 on Python 3.14 and 3.9. The repo's own prose: 0 strong, 9 weak.
+- Each new weak hit was frozen and then run on texts it had not been tuned on: the kinds of "rather than" and `contrast-rate` (R-20261222-1), `--against` (R-20261223-1), `disclaimer-rate` (R-20261223-2). The sentence on closing replies was compared with the rules before it on runs of a coding agent (R-20261223-3).
+- Not run: `evals/evals.json`. It needs fresh agent sessions, and SKILL.md has changed in Steps 1 to 4 since the action and outcome cases last ran (T-20261017-1). The description is unchanged, so the trigger cases stand.
+- led to: L-015, L-016; the eval suite is owed (ai-docs/HANDOFF.md)
+
 ### T-20261017-2 · 2026-10-17 · headless `claude -p` 2.1.281 (stream-json, fresh folder per run, hooks off), installed user skill · owner-pc · 5/5
 - Before C-20261017-6: trigger-1 3/3, trigger-2 0/3 (no tool call in any run: undertrigger reproduced), trigger-3 3/3, decoy-1 0/3, decoy-2 0/3. The same description through `--plugin-dir` gave trigger-1 1/3 (editwright loaded instead twice), so that harness was dropped (L-012).
 - After C-20261017-6: trigger-1 3/3, trigger-2 3/3, trigger-3 3/3, decoy-1 0/3, decoy-2 0/3.

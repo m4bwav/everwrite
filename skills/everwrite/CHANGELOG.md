@@ -4,10 +4,6 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
-### C-20261223-1 · 2026-12-23 · Release 1.7.1
-- because: C-20261218-1
-- files: plugin.json, .claude-plugin/plugin.json (version)
-- Version 1.7.0 to 1.7.1, tag v1.7.1. Patch: one weak residue rule (`while preserving`) and the notes of the refresh of 2026-12-18.
 ### C-20261223-4 · 2026-12-23 · What a reply that reports on finished work has to hold
 - because: R-20261223-3, L-016
 - files: SKILL.md (Step 1, chat reply)
@@ -27,6 +23,11 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - because: R-20261222-1
 - files: scripts/tells.py (`contrast`, new `contrast-rate`), scripts/test_tells.py (test_rather_than_by_kind, test_contrast_rate, Speed), SKILL.md (Patterns, first bullet), references/patterns.md (Not X but Y)
 - The weak hit on every "rather than" is now a weak hit on the kinds that readers marked, with the kind in the hint. New weak `contrast-rate`, once per file: "rather than" and ", not Y" together over 1.5 per 1,000 words, with the counts and line numbers. The guidance asks who holds the rejected view and says that swapping the form is no cure.
+
+### C-20261223-1 · 2026-12-23 · Release 1.7.1
+- because: C-20261218-1
+- files: plugin.json, .claude-plugin/plugin.json (version)
+- Version 1.7.0 to 1.7.1, tag v1.7.1. Patch: one weak residue rule (`while preserving`) and the notes of the refresh of 2026-12-18.
 
 ### C-20261218-1 · 2026-12-18 · Procedural statements: weak tell for "while preserving"
 - because: R-20261218-1

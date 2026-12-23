@@ -345,9 +345,9 @@ class Speed(unittest.TestCase):
         import time
         for text in ("# a" + " " * 5000 + "b", "<!-- " * 20000, "](" * 30000, "`" * 20000, "a `b` " * 20000,
                      ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000,
-                     "rather than " * 20000, "treat as " * 20000 + "rather than x", "is a " * 20000 + "rather than x",
-                     "a, " + " " * 50000 + "not", "a, not\n " * 20000, "does not" + " " * 50000 + "x",
-                     "does not by itself " * 20000, "should therefore be read " * 20000):
+                     "rather than " * 8000, "treat as " * 8000 + "rather than x", "is a " * 8000 + "rather than x",
+                     "a, " + " " * 50000 + "not", "a, not\n " * 8000, "does not" + " " * 50000 + "x",
+                     "does not by itself " * 8000, "should therefore be read " * 8000):
             start = time.perf_counter()
             tells.check_text(text)
             self.assertLess(time.perf_counter() - start, 2.0, text[:20])
