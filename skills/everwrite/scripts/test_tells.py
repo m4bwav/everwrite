@@ -79,7 +79,10 @@ class Rules(unittest.TestCase):
         for s in ("Use the lock file rather than the manifest.",
                   "The server writes to disk rather than memory when the file is over 2 MB.",
                   "The report goes to the owner rather than a mailing list nobody reads.",
-                  "It retries twice rather than failing on the first timeout."):
+                  "It retries twice rather than failing on the first timeout.",
+                  # An alternative on the table, as design proposals weigh them: somebody holds the other view.
+                  "Rather than adding a field to the API, the server could read the old one.",
+                  "Rather than a new flag, let the command take a list instead."):
             self.assertNotIn("contrast", categories(s), s)
         hits, _ = tells.check_text("One line.\nThe gain is real\nrather than spurious.")
         self.assertEqual([(h["line"], h["match"]) for h in hits if h["category"] == "contrast"],
@@ -126,6 +129,9 @@ class Rules(unittest.TestCase):
         plain = ("The flag does not mean the file is gone. It is not intended to run twice. Rename it to avoid confusion. "
                  "Keys should be treated as strings. A lock is not a file. The task should be read first. Use `does not prove`.")
         self.assertNotIn("disclaimer-rate", categories(filler + "\n\n" + plain * 3))
+        # Nor is what a court or an auditor found.
+        ruling = "The first case did not establish a rule. A late filing does not constitute consent. The delay would not warrant relief. "
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\n" + ruling * 3))
 
     def test_vocabulary_cluster(self):
         self.assertIn(("vocabulary", "weak"), cats("The parser is robust to bad input."))
@@ -382,8 +388,10 @@ class Cli(unittest.TestCase):
             self.assertIn("new.md:1: weak fact-added: '14 in:", r.stdout)
             self.assertIn("old.md:1: weak fact-lost: '41 in:", r.stdout)
             self.assertIn("1 fact-added, 1 fact-lost, 0 short-form; 5 words, before 6", r.stdout)
-            data = json.loads(self.run_cli("-", "--against", str(old), "--json", stdin="Harbor builds.").stdout)
-            self.assertEqual(data["summary"]["against"]["fact-lost"], 1)
+            # The new text from stdin is read once, for the prose check and the comparison.
+            data = json.loads(self.run_cli("-", "--against", str(old), "--json", stdin="Harbor builds in 14 days.").stdout)
+            self.assertEqual({k: data["summary"]["against"][k] for k in ("fact-lost", "fact-added", "words")},
+                             {"fact-lost": 1, "fact-added": 1, "words": 5})
             self.assertIn("1 fact-added, 1 fact-lost", self.run_cli(str(new), "--against", "-", stdin="Harbor may build in 41 seconds.").stdout)
             self.assertEqual(self.run_cli(str(new), "--against", str(new)).returncode, 2)
             old.write_text("".join("It has %d parts.\n" % i for i in range(100, 140)), encoding="utf-8")

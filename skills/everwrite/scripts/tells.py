@@ -206,6 +206,7 @@ READ_AS = re.compile(r"\b(?:treat|view|interpret|read|regard|see[ns]?|report|con
                      r"\b(?:intend(?:ed|s)?|meant|serv(?:e|es|ed|ing)|designed)\b[^.;]*\b(?:as|to|for)\b[^.;]*$", re.I)
 IS_WORD = re.compile(r"\b(?:is|are|was|were|be|been|remains?|proves?|seems?)\s+(?:\w+ly\s+|not\s+)?[\w-]+\s*$", re.I)
 ED_WORD = re.compile(r"\b\w+ed(?:\s+\w+ly)?\s*$", re.I)
+OPTION = re.compile(r"\b(?:could|can|would|should|might|may|instead)\b", re.I)  # "Rather than X, we could Y" weighs two options
 THEN_WORD = re.compile(r"\s*(?:a |an |just |merely |purely )?[\w-]+\s*(?:[.,:;)]|$)", re.I)
 THEN_ED = re.compile(r"\s*(?:\w+ly\s+)?\w+ed\b", re.I)
 FLAW = re.compile(r"^(?:art[ei]facts?|noise|leniency|bias(?:es)?|overfit\w*|heuristics?|guess\w*|chance|luck|coincidence|"
@@ -213,10 +214,11 @@ FLAW = re.compile(r"^(?:art[ei]facts?|noise|leniency|bias(?:es)?|overfit\w*|heur
                   r"degradation)$", re.I)
 # Saying what a text does not show, prove or claim answers a doubt that few readers had. Papers by GPT-5.6 and GPT-6 do
 # it 35 to 110 times as often as papers from 2019. One such line is often a limit worth having, so only the rate counts,
-# once per document (R-20261223-2).
+# once per document (R-20261223-2). "Did not establish" and "does not constitute" are left out: they are how courts rule,
+# and without them the rule flags the same model papers.
 DISCLAIMER = re.compile(
-    (r"\b(?:(?:(?:do|does|did|would|can)NOT|cannot) (?:by (?:itself|themselves) |alone |necessarily |on (?:its|their) own )?"
-     r"(?:establish|prove|imply|demonstrate|constitute|guarantee|warrant|license)|"
+    (r"\b(?:(?:(?:do|does|can)NOT|cannot) (?:by (?:itself|themselves) |alone |necessarily |on (?:its|their) own )?"
+     r"(?:establish|prove|imply|demonstrate|guarantee|warrant|license)|"
      r"(?:(?:should|must|need|can)NOT|cannot) be (?:read|taken|interpreted|treated|confused|mistaken|viewed|seen|regarded|"
      r"construed|understood) (?:as|for|to|with)|"
      r"(?:we|I)(?: therefore)?(?: do| would)?NOT(?: therefore)? claim|makes? no claims?|"
@@ -490,7 +492,7 @@ def count_mismatches(paras):
 
 def disowned(left, right):
     """Which kind of "rather than" this is, given the sentence before it and after it; "" when it is none of them."""
-    if not left.strip(" \n\"'(*[_"):
+    if not left.strip(" \n\"'(*[_") and not OPTION.search(right):
         return "opens the sentence with it"
     near = left[-90:]
     if READ_AS.search(near):
@@ -691,7 +693,9 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
 
 
 # What a rewrite did to the facts (--against). Numbers, names, link targets and code are compared as sets, so a hit is
-# exact: the thing stands in one of the two texts only. A "may", "only" or "not" that went, and a new relation between
+# exact: the thing stands in one of the two texts only. So a number swapped for one that the other text uses elsewhere goes
+# unseen (changed by one, 27% of single digits were named and 84% of numbers with three or four), and signs, units and
+# numbers in words are not compared. A "may", "only" or "not" that went, and a new relation between
 # the same facts, cannot be seen this way: the words around them change too, and a check for it was wrong in most of its
 # alarms on texts it was not tuned on. That stays a question for the reader (Step 4). Rewrites by 23 model versions kept
 # 75 to 90% of the numbers and 70 to 87% of the names (R-20261223-1).
@@ -985,7 +989,8 @@ def main(argv=None):
         title = None
         if args.wiki and name != "-" and not Path(name).name.startswith("_"):
             title = Path(name).stem.replace("-", " ")
-        hits, words = check_text(read(name), args.max_words, args.allow_dashes, title, args.extra)
+        new = read(name)  # once: stdin has nothing left the second time
+        hits, words = check_text(new, args.max_words, args.allow_dashes, title, args.extra)
         total_words += words
         for h in hits:
             h["file"] = "<stdin>" if name == "-" else name
@@ -994,7 +999,7 @@ def main(argv=None):
     weak = len(report) - strong
     summary = {"strong": strong, "weak": weak, "words": total_words, "files": len(files)}
     if args.against is not None:
-        new, old = read(files[0]), read(args.against)
+        old = read(args.against)
         facts = compare_facts(new, old)
         for h in facts:
             name = args.against if h.pop("in") == "old" else files[0]

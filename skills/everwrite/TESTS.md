@@ -8,6 +8,13 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261223-2 · 2026-12-23 · second reading by an agent that had not built it: own scripts, own texts · owner-pc · 51/51
+- `test_tells.py`: 51 of 51 on Python 3.14 and 3.9 after the repairs. Three of its tests had new cases that fail on the version before (C-20261223-5).
+- `contrast-rate`, the single hits and `disclaimer-rate` on 1,681 further human texts to choose the repairs and 779 after them; `--against` on 1,965 texts with planted changes and on three pages rewritten by hand (9 of 10 changes named, 1 of 16 hits arguable). Numbers in R-20261222-1, R-20261223-1 and R-20261223-2.
+- The sentence on closing replies: 40 runs of a second agent (R-20261223-3).
+- Not run: `evals/evals.json`, as in T-20261223-1.
+- led to: C-20261223-5, L-017, L-018
+
 ### T-20261223-1 · 2026-12-23 · unittest, corpus runs, local models as writer and reader · owner-pc · 51/51
 - `test_tells.py`: 51 of 51 on Python 3.14 and 3.9. The repo's own prose: 0 strong, 9 weak.
 - Each new weak hit was frozen and then run on texts it had not been tuned on: the kinds of "rather than" and `contrast-rate` (R-20261222-1), `--against` (R-20261223-1), `disclaimer-rate` (R-20261223-2). The sentence on closing replies was compared with the rules before it on runs of a coding agent (R-20261223-3).

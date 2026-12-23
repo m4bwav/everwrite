@@ -102,10 +102,10 @@
     }
   ],
   "counts": {
-    "learnings": 16,
-    "changes": 39,
+    "learnings": 18,
+    "changes": 41,
     "research": 40,
-    "tests": 7
+    "tests": 8
   },
   "consolidate_every": 25,
   "tests": {
