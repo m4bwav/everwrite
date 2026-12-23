@@ -35,7 +35,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 Act on one sighting of these:
 
-- Not X but Y in any form: "not just X but Y", "It's not X, it's Y", "X isn't Y, it's Z", the split version ("This doesn't mean X. It means Y."), a clipped tail (", no guessing"). State Y. Keep a contrast only when the reader really believes X.
+- Not X but Y in any form: "not just X but Y", "It's not X, it's Y", "X isn't Y, it's Z", the split version ("This doesn't mean X. It means Y."), a clipped tail (", no guessing", ", not a guess"), "rather than X". State Y. Keep a contrast only when you can name who believes X. Swapping one form for another keeps the tell.
 - Staged setups: "Here's the thing", "The truth is", "What most people get wrong", "The best part: it learns", "What if I told you", "This matters", "Why it matters", "Why? Because". Make the point and let it stand.
 - Arguing with no one: "To be clear", "I'm not saying", "A tempting approach would be" aimed at an option nobody raised.
 - Closers and kickers: a one-line paragraph restating the last one, a last line echoing the first, "Looking ahead", stacked fragments ("No setup. No config. Just results."), an aphorism ("X is the language of Y"), "The future looks bright". End on the last concrete fact.

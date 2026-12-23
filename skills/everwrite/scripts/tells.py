@@ -85,7 +85,6 @@ RULES = [
     ("contrast", "weak", r"\b(?:is|was)(?:n'?t| not)\b[^.!?]{1,80}\.\s+(?:it|this|that)(?:'s| is| was)\b", "if the first sentence only sets up the second, state the second"),
     ("contrast", "strong", r"\bno [a-z]+, no [a-z]+, (?:just|only)\b", "say what it is"),
     ("contrast", "strong", r"(?:^|[.!?]\s+)(?:not|no) [^.!?]{1,30}\.\s+(?:not|no) [^.!?]{1,30}\.", "negative listing: say what it is"),
-    ("contrast", "weak", r"\brather than\b", "fine when both halves carry information"),
 
     ("setup", "strong", r"\bhere'?s the thing\b|\bthe thing is,|\blet me be (?:clear|honest)\b|\bto be clear\b|\bdon'?t get me wrong\b", "make the point"),
     ("setup", "strong", r"\bthe (?:honest |uncomfortable |simple |hard )?(?:truth|reality) is\b|\bthe (?:real|deeper) (?:question|issue|problem) is\b", "make the point"),
@@ -191,6 +190,24 @@ SENTENCE_END = re.compile(r"(?<=[.!?])[\"')\]\u201D\u2019]*\s+")
 CONDITIONAL = re.compile(r"\b(?:if|when|unless|whether|once|until|because|since|although|though|while|whereas)\b", re.I)
 
 COMPILED = [(r[0], r[1], re.compile(r[2], re.I | re.M), r[3], r[4] if len(r) > 4 else "") for r in RULES]
+
+# "rather than" and the clipped ", not Y" turn a view down. Papers by newer models use the pair five to twenty times
+# as often as papers from 2019, and an edit that removes one form moves the contrast into the other, so the two are
+# counted together, once per document (R-20261222-1). One use alone is a hit only when it is of a kind that readers
+# marked as a view nobody holds; "rather than the" almost never was.
+RATHER = re.compile(r"\brather than\b", re.I)
+CLIPPED_NOT = re.compile(r"(?<=[\w\"')\]]),\s{1,40}not(?: |[ \t]{0,40}\n[ \t]{0,40})(?!(?:only|just|merely|simply|to mention|sure|"
+                         r"surprisingly|least|all|always|necessarily|unlike)\b)(?=\w)", re.I)
+CONTRAST_RATE, CONTRAST_USES, CONTRAST_WORDS = 1.5, 3, 300
+READ_AS = re.compile(r"\b(?:treat|view|interpret|read|regard|see[ns]?|report|consider|present|fram|position)\w*\b[^.;]*\bas\b|"
+                     r"\b(?:intend(?:ed|s)?|meant|serv(?:e|es|ed|ing)|designed)\b[^.;]*\b(?:as|to|for)\b[^.;]*$", re.I)
+IS_WORD = re.compile(r"\b(?:is|are|was|were|be|been|remains?|proves?|seems?)\s+(?:\w+ly\s+|not\s+)?[\w-]+\s*$", re.I)
+ED_WORD = re.compile(r"\b\w+ed(?:\s+\w+ly)?\s*$", re.I)
+THEN_WORD = re.compile(r"\s*(?:a |an |just |merely |purely )?[\w-]+\s*(?:[.,:;)]|$)", re.I)
+THEN_ED = re.compile(r"\s*(?:\w+ly\s+)?\w+ed\b", re.I)
+FLAW = re.compile(r"^(?:art[ei]facts?|noise|leniency|bias(?:es)?|overfit\w*|heuristics?|guess\w*|chance|luck|coincidence|"
+                  r"circular|assumptions?|hidden|shortcuts?|spurious|memori[sz]\w+|arbitrar\w+|guarantees?|failures?|"
+                  r"degradation)$", re.I)
 STOCK = re.compile(r"\b(?:%s)\b" % "|".join(STOCK_WORDS), re.I)
 
 
@@ -452,11 +469,28 @@ def count_mismatches(paras):
                 yield lineno, "%s announced, %d marked" % (m.group(0), got), "make the count match the First, Second... that follow"
 
 
+def disowned(left, right):
+    """Which kind of "rather than" this is, given the sentence before it and after it; "" when it is none of them."""
+    if not left.strip(" \n\"'(*[_"):
+        return "opens the sentence with it"
+    near = left[-90:]
+    if READ_AS.search(near):
+        return "says how not to read it"
+    if IS_WORD.search(near) and THEN_WORD.match(right[:60]):
+        return "one word against another"
+    if ED_WORD.search(near) and THEN_ED.match(right[:60]):
+        return "one word against another"
+    if any(FLAW.match(w) for w in WORD.findall(right[:120])[:6]):
+        return "denies a flaw nobody named"
+    return ""
+
+
 def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=False):
     """page_title: the title the host prints above the page (a GitHub wiki prints the file name), which the
     first heading must not repeat. extra: also run the off-by-default checks (negative-stack, slow-start)."""
     hits = []
     words = 0
+    contrasts = []
     notes = []
     prepared = list(prepare(text, notes))
 
@@ -561,6 +595,8 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
         if first_kind in ("heading", "table"):
             continue
         body = LIST_ITEM.sub(_blank, prose_text, count=1)
+        for m in CLIPPED_NOT.finditer(body):
+            contrasts.append((line_at(m.start()), "', not'"))
         spans, start = [], 0
         for m in SENTENCE_END.finditer(body):
             spans.append((start, m.start()))
@@ -574,6 +610,13 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
                 continue
             words += count
             lineno = line_at(s + len(sentence) - len(sentence.lstrip()))
+            for m in RATHER.finditer(sentence):
+                at = line_at(s + m.start())
+                contrasts.append((at, "'rather than'"))
+                kind = "" if re.match(r"\s+the\b", sentence[m.end():m.end() + 9], re.I) else \
+                    disowned(sentence[:m.start()], sentence[m.end():])
+                if kind:
+                    add(at, "weak", "contrast", sentence[m.start():m.end() + 50], kind + "; who holds that view? if nobody, cut it")
             if count > max_words:
                 add(lineno, "weak", "long-sentence", "%d words: %s" % (count, sentence.strip()[:40]), "split it; one idea per sentence")
             first = WORD.findall(sentence)[:1]
@@ -602,6 +645,14 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
             spread = (sum((c - mean) ** 2 for c in sizes) / len(sizes)) ** 0.5
             if min(sizes) >= 6 and spread < 0.25 * mean:
                 add(lengths[0][1], "weak", "uniform-rhythm", "%d sentences of %d to %d words" % (len(sizes), min(sizes), max(sizes)), "vary the length: a short one, a longer one")
+
+    if len(contrasts) >= CONTRAST_USES and words >= CONTRAST_WORDS and 1000 * len(contrasts) > CONTRAST_RATE * words:
+        lines = sorted({n for n, _ in contrasts})
+        forms = ", ".join("%d %s" % (sum(1 for _, f in contrasts if f == form), form)
+                          for form in ("'rather than'", "', not'") if any(f == form for _, f in contrasts))
+        add(lines[0], "weak", "contrast-rate", "%s in %d words" % (forms, words),
+            "lines %s%s: keep those where a reader holds the rejected view, state the point in the others; the other "
+            "form is no cure" % (", ".join(map(str, lines[:12])), " and %d more" % (len(lines) - 12) if len(lines) > 12 else ""))
 
     seen, unique = set(), []
     for h in sorted(hits, key=lambda h: (h["line"], h["severity"] != "strong", h["category"])):
@@ -643,6 +694,9 @@ def print_rules():
     print("  %-16s %-6s %s" % ("vocabulary", "both", "strong when two or more distinct words share a paragraph"))
     print("  also: emoji, bold-label, title-case, divider, curly-quote, decoration, long-sentence, repeated-opening,")
     print("  count-mismatch (weak: \"for three reasons\" against the list or the First, Second... after it)")
+    print("  contrast (weak): \"rather than\" that opens a sentence, says how not to read something, sets one word against")
+    print("  another or denies a flaw nobody named; contrast-rate (weak, once per file): \"rather than\" and \", not Y\"")
+    print("  together over %.1f per 1,000 words, from %d uses and %d words up" % (CONTRAST_RATE, CONTRAST_USES, CONTRAST_WORDS))
     print("  with --extra (weak, noisy): negative-stack, slow-start")
     print("  also (strong): repeated-heading (a heading straight under one with the same words, or with --wiki the")
     print("  first heading repeating the page title the host prints from the file name) and repeated-text (the same")

@@ -9,7 +9,8 @@ Not X but Y. The negative half names something nobody claimed so the positive ha
 - Before: "Harbor isn't just a build tool, it's a new way to ship."
 - After: "Harbor builds and deploys in one command."
 - Split form. Before: "This doesn't mean every option is equal. It means no system ranks them." After: "No system ranks the options, though they still differ."
-- Reversed form (common in Grok output): "prioritizing speed rather than purity". Keep "rather than" only when both halves carry information.
+- Reversed form: "prioritizing speed rather than purity", "a map, not a manual". Papers by the newest GPT models hold two to four of these per 1,000 words, papers from 2019 about one in 5,000. Readers mind them most where the writer turns down a flaw of their own work that nobody named: "a real gain rather than noise". Keep one when both halves carry information and you can name who holds the other view.
+- An edit that only removes "rather than" brings the contrast back as ", not Y". Rewrite the sentence around the point. The checker counts both forms together (`contrast-rate`).
 
 Staged setups and faux insight.
 - Before: "Here's what most teams get wrong: the cache is the bottleneck."

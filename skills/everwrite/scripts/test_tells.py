@@ -67,6 +67,45 @@ class Rules(unittest.TestCase):
         self.assertIn(("contrast", "weak"), cats("The fix is not the parser. It is the cache."))
         self.assertNotIn("contrast", categories("The build does not cache results between runs."))
 
+    def test_rather_than_by_kind(self):
+        # R-20261222-1: only the kinds that readers marked are single hits.
+        for s in ("Rather than guess, we measured every run.",
+                  "We treat the score as a signal rather than a verdict.",
+                  "The page is meant as a map rather than a manual.",
+                  "The gain is real rather than spurious.",
+                  "The entry is archived rather than deleted.",
+                  "The drop reflects the load at noon rather than noise in the timer."):
+            self.assertIn(("contrast", "weak"), cats(s), s)
+        for s in ("Use the lock file rather than the manifest.",
+                  "The server writes to disk rather than memory when the file is over 2 MB.",
+                  "The report goes to the owner rather than a mailing list nobody reads.",
+                  "It retries twice rather than failing on the first timeout."):
+            self.assertNotIn("contrast", categories(s), s)
+        hits, _ = tells.check_text("One line.\nThe gain is real\nrather than spurious.")
+        self.assertEqual([(h["line"], h["match"]) for h in hits if h["category"] == "contrast"],
+                         [(3, "rather than spurious.")])
+
+    def test_contrast_rate(self):
+        # Three uses in 300 words are over the rate, whichever form they take; the same three in 2,300 words are not.
+        filler = "The parser reads the file and keeps every record it can. " * 30
+        for uses in ("It keeps names, not numbers. It stores counts, not scores. It prints lines, not files.",
+                     "Use the lock file rather than the manifest. It asks the cache rather than the index. "
+                     "It takes the name rather than the path.",
+                     "It keeps names, not numbers. It stores counts,\nnot scores. Use the lock file rather than the manifest."):
+            hits, words = tells.check_text(filler + "\n\n" + uses)
+            found = [h for h in hits if h["category"] == "contrast-rate"]
+            self.assertEqual([h["severity"] for h in found], ["weak"], uses)
+            self.assertGreaterEqual(words, 300)
+            self.assertNotIn("contrast-rate", categories(filler * 7 + "\n\n" + uses))
+            self.assertNotIn("contrast-rate", categories(uses))
+        both = [h for h in hits if h["category"] == "contrast-rate"][0]
+        self.assertIn("1 'rather than', 2 ', not'", both["match"])
+        self.assertIn("lines 3, 4", both["hint"])
+        plain = "It runs daily, not only on Mondays. It is slow, not surprisingly. It waits, not `x`. Not one file is lost."
+        self.assertNotIn("contrast-rate", categories(filler + "\n\n" + plain))
+        table = "| a | b |\n|---|---|\n" + "| names, not numbers | rather than |\n" * 9
+        self.assertNotIn("contrast-rate", categories(filler + "\n\n" + table))
+
     def test_vocabulary_cluster(self):
         self.assertIn(("vocabulary", "weak"), cats("The parser is robust to bad input."))
         self.assertIn(("vocabulary", "strong"), cats("We delve into a robust pipeline."))
@@ -200,7 +239,9 @@ class Speed(unittest.TestCase):
     def test_pathological_lines_stay_fast(self):
         import time
         for text in ("# a" + " " * 5000 + "b", "<!-- " * 20000, "](" * 30000, "`" * 20000, "a `b` " * 20000,
-                     ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000):
+                     ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000,
+                     "rather than " * 20000, "treat as " * 20000 + "rather than x", "is a " * 20000 + "rather than x",
+                     "a, " + " " * 50000 + "not", "a, not\n " * 20000):
             start = time.perf_counter()
             tells.check_text(text)
             self.assertLess(time.perf_counter() - start, 2.0, text[:20])
