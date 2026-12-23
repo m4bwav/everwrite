@@ -15,7 +15,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 ## Step 1: pick the depth
 
-- Chat reply, or anything under about 150 words: apply the hard rules while writing. No script, no audit pass.
+- Chat reply, or anything under about 150 words: apply the hard rules while writing. No script, no audit pass. When it reports on work you did, answer the last message first. Then say what you did, what came out, how the reader can check it, and what is still open: not done, not tested, or waiting for them. They haven't seen your files, notes or tool calls: explain or replace every name, ID or abbreviation that stands only there.
 - File deliverable or longer text: draft with Step 2, then run Step 3 and Step 4.
 - Edit mode (someone else's text): read [references/patterns.md](references/patterns.md), run the checker on the original, rewrite, run it again with `--against ORIGINAL`. Make the smallest edit that works and keep the author's structure where it isn't itself a tell.
 - Detect mode ("is this AI?", "audit this", "flag but don't rewrite"): run the checker, add the judgment patterns from references/patterns.md, and report each finding as `line: pattern: quote: fix in a few words`. No rewrite, no score, no verdict on who wrote it. Detectors and people guess badly; named patterns are checkable.

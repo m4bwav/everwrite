@@ -6,6 +6,12 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
+### L-016 · 2026-12-23 · Asking for a part "even if it is nothing" breeds a stock line
+- Trigger: a sentence that asked for "what is left for them to do, even if that is nothing" made one writer close most of its replies with "no further action", once under work that had failed. A reader model still counted the part as present.
+- Hypothesis: the escape clause names an answer that always fits, and a yes-or-no judge can't tell it from a real one.
+- Rule: name the concrete things to report ("not done, not tested, or waiting for them") and leave out the clause for the empty case. After a wording change, read the endings and count the sentence that repeats before trusting a judge's score.
+- Evidence: R-20261223-3
+
 ### L-015 · 2026-12-23 · Compare what can be compared exactly, and leave meaning to a question
 - Trigger: a check for lost limits ("may", "only", "not") by the words around them was right in five or six of nine alarms on the rewrites it was tuned on, and in one to three of eighteen on another source and other models.
 - Hypothesis: a rewrite changes the neighbours of a limit as well, so word overlap finds the wrong sentence or takes a paraphrase for a loss. More tuning only fits the set at hand.

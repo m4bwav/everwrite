@@ -79,6 +79,19 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 
 ## Findings log
 
+### R-20261223-3 · 2026-12-23 · Practice: what a reply that reports on finished work has to hold
+- Summary: A study gave 480 agent replies to a reader model that saw only what the person had seen. 54% could not be used. Of those, 46% pointed at material the person had never seen, 42% used a label the agent had coined and 28% left the request unanswered. After three or more turns with tools 70% failed. A message with requirements (answer the last message, what was done, the result, the next step, where to check it, explain unknown names) took failures from 52% to 43% at 256 reply points. Telling the agent only that the reader had seen nothing changed nothing.
+- Measured here: 20 public runs of a coding agent, closing replies written by two local models, gemma4:26b and qwen3-coder:30b, and judged by the first, which saw request and reply only. Of 40 replies per arm, these say how to check the result: 31 without rules, 6 with everwrite's rules for chat as they stood, 35 with the new sentence. So the old rules made replies shorter (200 to 101 words) by dropping what a reader needs next; the new ones have 134 words.
+- The wording took three tries. "What comes next and where to check it" brought back the check and left out what was open. "What is left for them to do, even if that is nothing" made one writer end 32 of 38 replies with "no further action", once under work that had failed. "What is still open: not done, not tested, or waiting for them" got 8 such lines in 40, and replies began to say that a full test run was missing or an edit had been taken back.
+- Names the reader has not met: 2 of 40 replies before, 5 after. These runs hold no private notes, so that half of the sentence rests on the study.
+- Tried and left out: a flag in the checker for names that occur only in the agent's own files. In 150 closing replies it named 126; of 50 read, five were unexplained.
+- What it does not mend: one run had failed, and the second writer reported it as done with every wording.
+- Limits: local models, coding tasks, a single draw per arm, and a judge that is one of the two writers. The wording was chosen on these same runs.
+- Track: practice
+- Sources: https://arxiv.org/abs/2610.19659, https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories (the runs)
+- Magnitude: 0.3
+- Applied: C-20261223-4
+
 ### R-20261223-2 · 2026-12-23 · Subject: disclaimers are a habit of newer models' papers, and a rate finds it
 - Summary: A study of over-defensive writing let GPT-6.1 Sol expand notes into 25 drafts. They held 59 defensive claims that the notes did not call for. "Avoid defensive writing" left 7 and brought in 51 facts the notes did not hold. One sentence, that doubts and claims missing from the source need no attention, left 1. One writer, one judge, 25 drafts.
 - Counted here: phrases that say what a text does not show, prove or claim, such as "does not establish", "should not be read as", "we do not claim", "cannot guarantee", "is not evidence" and "should be interpreted with caution". ACL papers of 2019 hold 0.015 per 1,000 words (4,836 papers), papers by GPT-4o none (200). Newer models, as drafts and after revision: GPT-5.6 0.55 and 1.30, GPT-6 1.32 and 1.65, Sonnet 5.5 0.23 and 0.60, Opus 5.5 0.10 and 0.36. Revision adds them every time. Wikipedia had listed the phrases for GPT-5.6 (R-20261218-1).

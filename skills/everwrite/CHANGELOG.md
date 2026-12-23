@@ -8,6 +8,11 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - because: C-20261218-1
 - files: plugin.json, .claude-plugin/plugin.json (version)
 - Version 1.7.0 to 1.7.1, tag v1.7.1. Patch: one weak residue rule (`while preserving`) and the notes of the refresh of 2026-12-18.
+### C-20261223-4 · 2026-12-23 · What a reply that reports on finished work has to hold
+- because: R-20261223-3, L-016
+- files: SKILL.md (Step 1, chat reply)
+- The bullet for chat replies said only to apply the hard rules. It now asks for the answer to the last message, what was done, what came out, how to check it and what is still open, and for an explanation of names that stand only in the agent's own files.
+
 ### C-20261223-3 · 2026-12-23 · Disclaimers counted per document
 - because: R-20261223-2
 - files: scripts/tells.py (new `disclaimer-rate`; `rate` now serves `contrast-rate` too), scripts/test_tells.py (test_disclaimer_rate, Speed), SKILL.md (Patterns, "Arguing with no one"), references/patterns.md (Arguing with no one)
