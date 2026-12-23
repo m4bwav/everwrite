@@ -8,6 +8,11 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - because: C-20261218-1
 - files: plugin.json, .claude-plugin/plugin.json (version)
 - Version 1.7.0 to 1.7.1, tag v1.7.1. Patch: one weak residue rule (`while preserving`) and the notes of the refresh of 2026-12-18.
+### C-20261223-3 · 2026-12-23 · Disclaimers counted per document
+- because: R-20261223-2
+- files: scripts/tells.py (new `disclaimer-rate`; `rate` now serves `contrast-rate` too), scripts/test_tells.py (test_disclaimer_rate, Speed), SKILL.md (Patterns, "Arguing with no one"), references/patterns.md (Arguing with no one)
+- New weak hit, once per file, with the line numbers: "does not establish", "should not be read as", "we do not claim" and their kin over 0.3 per 1,000 words. The guidance: a doubt the source doesn't raise needs no answer, a limit stands once, and nothing new goes in where a disclaimer came out.
+
 ### C-20261223-2 · 2026-12-23 · `--against`: what a rewrite lost or added
 - because: R-20261223-1, L-015
 - files: scripts/tells.py (`--against`, `compare_facts` and its helpers), scripts/test_tells.py (class Against, Speed, Cli), SKILL.md (Step 1 edit mode, Step 3 flags, Step 4 question), README.md (usage)

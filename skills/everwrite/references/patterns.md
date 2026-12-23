@@ -23,6 +23,7 @@ Arguing with no one.
 - Before: "A tempting approach would be to restart the service nightly, but that drops sessions. Tokens rotate in place."
 - After: "Tokens rotate in place, so sessions survive."
 - Keep or cut: if you can name who holds the objection (a reader, a source, an earlier decision), keep it and answer it with a reason. If nobody holds it, cut it.
+- Disclaimers (counted by `disclaimer-rate`: papers by GPT-5.6 and GPT-6 hold 35 to 110 times as many as papers from 2019). Before: "Recall rose from 0.71 to 0.78 on two public sets. This does not establish that the method generalizes, and the gain should not be read as evidence of robustness." After: "Recall rose from 0.71 to 0.78 on two public sets." The scope is in the sentence already. A limit that readers would miss stays, once, as a fact: "Both sets are English news." (Only if the source says so.) Where the question is what some evidence shows, "it does not prove" is the answer and stays.
 
 Closers, fragments and kickers.
 - Before: "Caching cuts repeat work.\n\nThat's the real win."

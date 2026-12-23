@@ -200,7 +200,8 @@ COMPILED = [(r[0], r[1], re.compile(r[2], re.I | re.M), r[3], r[4] if len(r) > 4
 RATHER = re.compile(r"\brather than\b", re.I)
 CLIPPED_NOT = re.compile(r"(?<=[\w\"')\]]),\s{1,40}not(?: |[ \t]{0,40}\n[ \t]{0,40})(?!(?:only|just|merely|simply|to mention|sure|"
                          r"surprisingly|least|all|always|necessarily|unlike)\b)(?=\w)", re.I)
-CONTRAST_RATE, CONTRAST_USES, CONTRAST_WORDS = 1.5, 3, 300
+CONTRAST_RATE, CONTRAST_USES = 1.5, 3
+RATE_WORDS = 300  # under this length a rate says nothing
 READ_AS = re.compile(r"\b(?:treat|view|interpret|read|regard|see[ns]?|report|consider|present|fram|position)\w*\b[^.;]*\bas\b|"
                      r"\b(?:intend(?:ed|s)?|meant|serv(?:e|es|ed|ing)|designed)\b[^.;]*\b(?:as|to|for)\b[^.;]*$", re.I)
 IS_WORD = re.compile(r"\b(?:is|are|was|were|be|been|remains?|proves?|seems?)\s+(?:\w+ly\s+|not\s+)?[\w-]+\s*$", re.I)
@@ -210,6 +211,20 @@ THEN_ED = re.compile(r"\s*(?:\w+ly\s+)?\w+ed\b", re.I)
 FLAW = re.compile(r"^(?:art[ei]facts?|noise|leniency|bias(?:es)?|overfit\w*|heuristics?|guess\w*|chance|luck|coincidence|"
                   r"circular|assumptions?|hidden|shortcuts?|spurious|memori[sz]\w+|arbitrar\w+|guarantees?|failures?|"
                   r"degradation)$", re.I)
+# Saying what a text does not show, prove or claim answers a doubt that few readers had. Papers by GPT-5.6 and GPT-6 do
+# it 35 to 110 times as often as papers from 2019. One such line is often a limit worth having, so only the rate counts,
+# once per document (R-20261223-2).
+DISCLAIMER = re.compile(
+    (r"\b(?:(?:(?:do|does|did|would|can)NOT|cannot) (?:by (?:itself|themselves) |alone |necessarily |on (?:its|their) own )?"
+     r"(?:establish|prove|imply|demonstrate|constitute|guarantee|warrant|license)|"
+     r"(?:(?:should|must|need|can)NOT|cannot) be (?:read|taken|interpreted|treated|confused|mistaken|viewed|seen|regarded|"
+     r"construed|understood) (?:as|for|to|with)|"
+     r"(?:we|I)(?: therefore)?(?: do| would)?NOT(?: therefore)? claim|makes? no claims?|"
+     r"(?:is|are|was|were)NOT (?:(?:by |in )?(?:itself|themselves) )?(?:evidence|proof|a (?:claim|guarantee|substitute|replacement))|"
+     r"stops? short of|without (?:claiming|implying|suggesting)|"
+     r"should (?:therefore |thus )?be (?:read|interpreted|viewed|understood|regarded|treated) (?:with caution|cautiously)|"
+     r"should (?:therefore|thus) be (?:read|interpreted|viewed|understood|regarded) as)\b").replace("NOT", r"(?:n['\u2019]t| not)").replace(" ", r"\s+"), re.I)
+DISCLAIMER_RATE, DISCLAIMER_USES = 0.3, 2
 STOCK = re.compile(r"\b(?:%s)\b" % "|".join(STOCK_WORDS), re.I)
 
 
@@ -494,7 +509,7 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
     first heading must not repeat. extra: also run the off-by-default checks (negative-stack, slow-start)."""
     hits = []
     words = 0
-    contrasts = []
+    contrasts, disclaimers = [], []
     notes = []
     prepared = list(prepare(text, notes))
 
@@ -621,6 +636,7 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
                     disowned(sentence[:m.start()], sentence[m.end():])
                 if kind:
                     add(at, "weak", "contrast", sentence[m.start():m.end() + 50], kind + "; who holds that view? if nobody, cut it")
+            disclaimers.extend(line_at(s + m.start()) for m in DISCLAIMER.finditer(sentence))
             if count > max_words:
                 add(lineno, "weak", "long-sentence", "%d words: %s" % (count, sentence.strip()[:40]), "split it; one idea per sentence")
             first = WORD.findall(sentence)[:1]
@@ -650,13 +666,20 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
             if min(sizes) >= 6 and spread < 0.25 * mean:
                 add(lengths[0][1], "weak", "uniform-rhythm", "%d sentences of %d to %d words" % (len(sizes), min(sizes), max(sizes)), "vary the length: a short one, a longer one")
 
-    if len(contrasts) >= CONTRAST_USES and words >= CONTRAST_WORDS and 1000 * len(contrasts) > CONTRAST_RATE * words:
-        lines = sorted({n for n, _ in contrasts})
-        forms = ", ".join("%d %s" % (sum(1 for _, f in contrasts if f == form), form)
-                          for form in ("'rather than'", "', not'") if any(f == form for _, f in contrasts))
-        add(lines[0], "weak", "contrast-rate", "%s in %d words" % (forms, words),
-            "lines %s%s: keep those where a reader holds the rejected view, state the point in the others; the other "
-            "form is no cure" % (", ".join(map(str, lines[:12])), " and %d more" % (len(lines) - 12) if len(lines) > 12 else ""))
+    def rate(found, uses, per_thousand, category, match, hint):
+        """One weak hit per document for a habit that only its frequency gives away."""
+        if len(found) >= uses and words >= RATE_WORDS and 1000 * len(found) > per_thousand * words:
+            lines = sorted(set(found))
+            add(lines[0], "weak", category, "%s in %d words" % (match, words), "lines %s%s: %s" % (
+                ", ".join(map(str, lines[:12])), " and %d more" % (len(lines) - 12) if len(lines) > 12 else "", hint))
+
+    forms = [f for _, f in contrasts]
+    rate([n for n, _ in contrasts], CONTRAST_USES, CONTRAST_RATE, "contrast-rate",
+         ", ".join("%d %s" % (forms.count(f), f) for f in ("'rather than'", "', not'") if f in forms),
+         "keep those where a reader holds the rejected view, state the point in the others; the other form is no cure")
+    rate(disclaimers, DISCLAIMER_USES, DISCLAIMER_RATE, "disclaimer-rate",
+         "%d times what this does not show or claim" % len(disclaimers),
+         "keep a limit a reader would get wrong, once, where the claim stands; cut the others and put no new claim in their place")
 
     seen, unique = set(), []
     for h in sorted(hits, key=lambda h: (h["line"], h["severity"] != "strong", h["category"])):
@@ -890,7 +913,9 @@ def print_rules():
     print("  count-mismatch (weak: \"for three reasons\" against the list or the First, Second... after it)")
     print("  contrast (weak): \"rather than\" that opens a sentence, says how not to read something, sets one word against")
     print("  another or denies a flaw nobody named; contrast-rate (weak, once per file): \"rather than\" and \", not Y\"")
-    print("  together over %.1f per 1,000 words, from %d uses and %d words up" % (CONTRAST_RATE, CONTRAST_USES, CONTRAST_WORDS))
+    print("  together over %.1f per 1,000 words, from %d uses and %d words up" % (CONTRAST_RATE, CONTRAST_USES, RATE_WORDS))
+    print("  disclaimer-rate (weak, once per file): \"does not establish\", \"should not be read as\", \"we do not claim\" and")
+    print("  their kin over %.1f per 1,000 words, from %d uses and %d words up" % (DISCLAIMER_RATE, DISCLAIMER_USES, RATE_WORDS))
     print("  with --extra (weak, noisy): negative-stack, slow-start")
     print("  with --against ORIGINAL (weak): fact-added and fact-lost (numbers, names, link targets, code), short-form (an")
     print("  abbreviation whose full name went)")

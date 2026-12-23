@@ -106,6 +106,27 @@ class Rules(unittest.TestCase):
         table = "| a | b |\n|---|---|\n" + "| names, not numbers | rather than |\n" * 9
         self.assertNotIn("contrast-rate", categories(filler + "\n\n" + table))
 
+    def test_disclaimer_rate(self):
+        # Two in 300 words are over the rate; one is not, nor are the same two in a long text.
+        filler = "The parser reads the file and keeps every record it can. " * 30
+        for uses in ("This does not establish that it scales. The score should not be read as a ranking.",
+                     "We don't claim it is optimal. Agreement alone is not evidence of quality.",
+                     "A checklist cannot guarantee quality. The two runs cannot be read as a comparison.",
+                     "It helps without claiming to settle the question, and speed by itself doesn't guarantee use, so it can't prove it.",
+                     "The gain should therefore be read\nas an estimate. The match does not by itself\nimply a cause."):
+            hits, _ = tells.check_text(filler + "\n\n" + uses)
+            found = [h for h in hits if h["category"] == "disclaimer-rate"]
+            self.assertEqual([h["severity"] for h in found], ["weak"], uses)
+            self.assertNotIn("disclaimer-rate", categories(uses))
+            self.assertNotIn("disclaimer-rate", categories(filler * 25 + "\n\n" + uses))
+        self.assertIn("2 times", found[0]["match"])
+        self.assertIn("lines 3, 4", found[0]["hint"])
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\nThis does not establish that it scales."))
+        # What specifications and manuals say about how a thing works is no disclaimer.
+        plain = ("The flag does not mean the file is gone. It is not intended to run twice. Rename it to avoid confusion. "
+                 "Keys should be treated as strings. A lock is not a file. The task should be read first. Use `does not prove`.")
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\n" + plain * 3))
+
     def test_vocabulary_cluster(self):
         self.assertIn(("vocabulary", "weak"), cats("The parser is robust to bad input."))
         self.assertIn(("vocabulary", "strong"), cats("We delve into a robust pipeline."))
@@ -325,7 +346,8 @@ class Speed(unittest.TestCase):
         for text in ("# a" + " " * 5000 + "b", "<!-- " * 20000, "](" * 30000, "`" * 20000, "a `b` " * 20000,
                      ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000,
                      "rather than " * 20000, "treat as " * 20000 + "rather than x", "is a " * 20000 + "rather than x",
-                     "a, " + " " * 50000 + "not", "a, not\n " * 20000):
+                     "a, " + " " * 50000 + "not", "a, not\n " * 20000, "does not" + " " * 50000 + "x",
+                     "does not by itself " * 20000, "should therefore be read " * 20000):
             start = time.perf_counter()
             tells.check_text(text)
             self.assertLess(time.perf_counter() - start, 2.0, text[:20])

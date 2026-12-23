@@ -37,7 +37,7 @@ Act on one sighting of these:
 
 - Not X but Y in any form: "not just X but Y", "It's not X, it's Y", "X isn't Y, it's Z", the split version ("This doesn't mean X. It means Y."), a clipped tail (", no guessing", ", not a guess"), "rather than X". State Y. Keep a contrast only when you can name who believes X. Swapping one form for another keeps the tell.
 - Staged setups: "Here's the thing", "The truth is", "What most people get wrong", "The best part: it learns", "What if I told you", "This matters", "Why it matters", "Why? Because". Make the point and let it stand.
-- Arguing with no one: "To be clear", "I'm not saying", "A tempting approach would be" aimed at an option nobody raised.
+- Arguing with no one: "To be clear", "I'm not saying", "A tempting approach would be" aimed at an option nobody raised, and denials of claims nobody made ("this does not establish", "should not be read as"). A doubt your source doesn't raise needs no answer. Give a limit once, where a reader would otherwise get it wrong; cut the rest and put no new claim in their place.
 - Closers and kickers: a one-line paragraph restating the last one, a last line echoing the first, "Looking ahead", stacked fragments ("No setup. No config. Just results."), an aphorism ("X is the language of Y"), "The future looks bright". End on the last concrete fact.
 - Inflated significance: "stands as a testament", "plays a pivotal role", "marks a shift", "reflects broader trends", "setting the stage for", a stock "Challenges and outlook" section. Keep the fact, drop the weight.
 - Shallow -ing riders tacked on for depth: ", highlighting...", ", ensuring...", ", showcasing...".
