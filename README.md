@@ -16,6 +16,7 @@ It works in Claude Code, GitHub Copilot (VS Code and CLI), Codex, Cursor and any
 ```
 python skills/everwrite/scripts/tells.py draft.md
 python skills/everwrite/scripts/tells.py --list      # every rule and the stock-word list
+python skills/everwrite/scripts/tells.py new.md --against old.md      # also the numbers, names, links and code a rewrite lost or added
 ```
 
 ## Install

@@ -67,6 +67,72 @@ class Rules(unittest.TestCase):
         self.assertIn(("contrast", "weak"), cats("The fix is not the parser. It is the cache."))
         self.assertNotIn("contrast", categories("The build does not cache results between runs."))
 
+    def test_rather_than_by_kind(self):
+        # R-20261222-1: only the kinds that readers marked are single hits.
+        for s in ("Rather than guess, we measured every run.",
+                  "We treat the score as a signal rather than a verdict.",
+                  "The page is meant as a map rather than a manual.",
+                  "The gain is real rather than spurious.",
+                  "The entry is archived rather than deleted.",
+                  "The drop reflects the load at noon rather than noise in the timer."):
+            self.assertIn(("contrast", "weak"), cats(s), s)
+        for s in ("Use the lock file rather than the manifest.",
+                  "The server writes to disk rather than memory when the file is over 2 MB.",
+                  "The report goes to the owner rather than a mailing list nobody reads.",
+                  "It retries twice rather than failing on the first timeout.",
+                  # An alternative on the table, as design proposals weigh them: somebody holds the other view.
+                  "Rather than adding a field to the API, the server could read the old one.",
+                  "Rather than a new flag, let the command take a list instead."):
+            self.assertNotIn("contrast", categories(s), s)
+        hits, _ = tells.check_text("One line.\nThe gain is real\nrather than spurious.")
+        self.assertEqual([(h["line"], h["match"]) for h in hits if h["category"] == "contrast"],
+                         [(3, "rather than spurious.")])
+
+    def test_contrast_rate(self):
+        # Three uses in 300 words are over the rate, whichever form they take; the same three in 2,300 words are not.
+        filler = "The parser reads the file and keeps every record it can. " * 30
+        for uses in ("It keeps names, not numbers. It stores counts, not scores. It prints lines, not files.",
+                     "Use the lock file rather than the manifest. It asks the cache rather than the index. "
+                     "It takes the name rather than the path.",
+                     "It keeps names, not numbers. It stores counts,\nnot scores. Use the lock file rather than the manifest."):
+            hits, words = tells.check_text(filler + "\n\n" + uses)
+            found = [h for h in hits if h["category"] == "contrast-rate"]
+            self.assertEqual([h["severity"] for h in found], ["weak"], uses)
+            self.assertGreaterEqual(words, 300)
+            self.assertNotIn("contrast-rate", categories(filler * 7 + "\n\n" + uses))
+            self.assertNotIn("contrast-rate", categories(uses))
+        both = [h for h in hits if h["category"] == "contrast-rate"][0]
+        self.assertIn("1 'rather than', 2 ', not'", both["match"])
+        self.assertIn("lines 3, 4", both["hint"])
+        plain = "It runs daily, not only on Mondays. It is slow, not surprisingly. It waits, not `x`. Not one file is lost."
+        self.assertNotIn("contrast-rate", categories(filler + "\n\n" + plain))
+        table = "| a | b |\n|---|---|\n" + "| names, not numbers | rather than |\n" * 9
+        self.assertNotIn("contrast-rate", categories(filler + "\n\n" + table))
+
+    def test_disclaimer_rate(self):
+        # Two in 300 words are over the rate; one is not, nor are the same two in a long text.
+        filler = "The parser reads the file and keeps every record it can. " * 30
+        for uses in ("This does not establish that it scales. The score should not be read as a ranking.",
+                     "We don't claim it is optimal. Agreement alone is not evidence of quality.",
+                     "A checklist cannot guarantee quality. The two runs cannot be read as a comparison.",
+                     "It helps without claiming to settle the question, and speed by itself doesn't guarantee use, so it can't prove it.",
+                     "The gain should therefore be read\nas an estimate. The match does not by itself\nimply a cause."):
+            hits, _ = tells.check_text(filler + "\n\n" + uses)
+            found = [h for h in hits if h["category"] == "disclaimer-rate"]
+            self.assertEqual([h["severity"] for h in found], ["weak"], uses)
+            self.assertNotIn("disclaimer-rate", categories(uses))
+            self.assertNotIn("disclaimer-rate", categories(filler * 25 + "\n\n" + uses))
+        self.assertIn("2 times", found[0]["match"])
+        self.assertIn("lines 3, 4", found[0]["hint"])
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\nThis does not establish that it scales."))
+        # What specifications and manuals say about how a thing works is no disclaimer.
+        plain = ("The flag does not mean the file is gone. It is not intended to run twice. Rename it to avoid confusion. "
+                 "Keys should be treated as strings. A lock is not a file. The task should be read first. Use `does not prove`.")
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\n" + plain * 3))
+        # Nor is what a court or an auditor found.
+        ruling = "The first case did not establish a rule. A late filing does not constitute consent. The delay would not warrant relief. "
+        self.assertNotIn("disclaimer-rate", categories(filler + "\n\n" + ruling * 3))
+
     def test_vocabulary_cluster(self):
         self.assertIn(("vocabulary", "weak"), cats("The parser is robust to bad input."))
         self.assertIn(("vocabulary", "strong"), cats("We delve into a robust pipeline."))
@@ -196,11 +262,98 @@ class Hidden(unittest.TestCase):
         self.assertEqual(n, 5)
 
 
+class Against(unittest.TestCase):
+    """--against: what a rewrite lost or added (R-20261223-1)."""
+
+    OLD = ("# Harbor 2.4\n\nThe Model Context Protocol (MCP) server of Harbor may reduce build time by about 37% on projects "
+           "with 1,500 files\nor more. It does not support Windows 10 unless the long path setting is on. The team of Jane Doe "
+           "measured it on 5 March 2026.\nUse the cache only when the disk has 20 GB free.\n")
+
+    def found(self, new, old=None):
+        return {(h["category"], h["in"], h["match"].split(" in: ")[0]) for h in tells.compare_facts(new, old or self.OLD)}
+
+    def test_same_text_and_harmless_rewording(self):
+        self.assertEqual(self.found(self.OLD), set())
+        new = ("# Harbor 2.4\n\nHarbor's MCP server (Model Context Protocol) may cut build time by about 37 percent on projects of 1500 "
+               "files or more. Windows 10 is not supported unless the long path setting is on. Jane Doe's team measured it on "
+               "March 5, 2026. Use the cache only when twenty GB of disk are free.\n")
+        self.assertEqual(self.found(new), set())
+
+    def test_planted_changes(self):
+        for old_part, new_part, want in (
+                ("37%", "73%", {("fact-added", "new", "73"), ("fact-lost", "old", "37")}),
+                ("with 1,500 files\nor more", "of any size", {("fact-lost", "old", "1,500")}),
+                ("on 5 March 2026", "in March 2026", {("fact-lost", "old", "5")}),
+                ("on 5 March 2026", "in 2026", {("fact-lost", "old", "5"), ("fact-lost", "old", "March")}),
+                ("The team of Jane Doe", "The team", {("fact-lost", "old", "Jane Doe")}),
+                ("The team of", "The Google team of", {("fact-added", "new", "Google")}),
+                ("Model Context Protocol (MCP)", "MCP", {("short-form", "new", "MCP"), ("fact-lost", "old", "Model Context Protocol")}),
+                ("about 37%", "37%", {("fact-lost", "old", "37")}),
+                ("or more", "", {("fact-lost", "old", "1,500")})):
+            self.assertIn(old_part, self.OLD)
+            got = self.found(self.OLD.replace(old_part, new_part))
+            self.assertTrue(want <= got, (new_part, want - got))
+            self.assertLessEqual(len(got), len(want) + 1, (new_part, got))
+
+    def test_ways_to_write_a_number(self):
+        same = (("10k rows", "10,000 rows"), ("three of the runs", "3 of the runs"), ("on 2026-03-05", "on 5 March 2026"),
+                ("half of the runs", "50% of the runs"), ("version 1.7.0 is out", "1.7.0 is out"), ("1. One\n2. Two", "- One\n- Two"))
+        for a, b in same:
+            self.assertEqual(self.found("It took " + a + ".", "It took " + b + "."), set(), (a, b))
+            self.assertEqual(self.found("It took " + b + ".", "It took " + a + "."), set(), (b, a))
+        self.assertIn(("fact-added", "new", "1.7.1"), self.found("It is 1.7.1.", "It is 1.7.0."))
+        self.assertEqual(self.found("It takes 1.5 million rows.", "It takes 1,500,000 rows."), set())
+        self.assertEqual(self.found("About 37% of 40.", "37% of about 40."), {("fact-lost", "old", "40")})
+
+    def test_edges(self):
+        for a, b in (("", ""), ("", self.OLD), (self.OLD, ""), ("\n\n", "word"), ("| a | 12 |\n|---|---|\n", "12")):
+            self.assertIsInstance(tells.compare_facts(a, b), list)
+        self.assertEqual({c for c, _, _ in self.found("Nothing.")}, {"fact-lost"})
+        self.assertEqual(self.found("It runs on macOS.", "It runs on Mac OS."), set())
+        self.assertEqual(self.found("The cache was seen (it is old).", "The cache I've seen (There's an old one)."), set())
+        self.assertEqual(self.found("The page is long.", "We read Simon's page and it is long."), {("fact-lost", "old", "Simon's")})
+        # A name at the start of a wrapped line is a name, not the first word of a sentence.
+        self.assertEqual(self.found("It was built there.", "It was built by\nHarbor there."), {("fact-lost", "old", "Harbor")})
+
+    CODE = ("Set `retries=5` and read [the guide](docs/guide.md#retries) or https://example.org/a_b(c), see `harbor\nbuild`.\n\n"
+            "```sh\nharbor init\nharbor build --fast\n```\n")
+
+    def test_code_and_links_stay_as_they_are(self):
+        code = self.CODE
+        self.assertEqual(self.found(code, code), set())
+        # Other words around them, a new line break inside the code, inline code moved into a block: nothing changed.
+        self.assertEqual(self.found("Read [this](docs/guide.md#retries), https://example.org/a_b(c)\nand `harbor build`.\n\n"
+                                    "```\nretries=5\nharbor init\nharbor build --fast\n```\n", code), set())
+        for old_part, new_part, want in (
+                ("retries=5", "retries=3", {("fact-added", "new", "retries=3"), ("fact-lost", "old", "retries=5")}),
+                ("docs/guide.md#retries", "docs/guide.md#retry", {("fact-added", "new", "docs/guide.md#retry"),
+                                                                  ("fact-lost", "old", "docs/guide.md#retries")}),
+                (" or https://example.org/a_b(c)", "", {("fact-lost", "old", "https://example.org/a_b(c")}),
+                ("harbor init\nharbor build --fast", "harbor run\nharbor test", {("fact-added", "new", "harbor run"), ("fact-lost", "old", "harbor init")}),
+                ("the guide", "`the guide`", set())):
+            self.assertIn(old_part, code)
+            self.assertEqual(self.found(code.replace(old_part, new_part), code), want, new_part)
+        lines = {h["match"]: h["line"] for h in tells.compare_facts("Nothing here.", code)}
+        self.assertEqual((lines["retries=5"], lines["harbor build"], lines["harbor init"]), (1, 1, 5))
+
+
 class Speed(unittest.TestCase):
+    def test_against_stays_fast(self):
+        import time
+        many = " ".join("Item%d costs %d and may fail when the Reader %d stops." % (i, i, i) for i in range(4000))
+        for new, old in ((many, many[::-1]), (many, many), ("(A" * 30000, "a (AB) " * 20000), ("Ab " * 40000, "1," * 60000),
+                         ("`a` `` b " * 20000, "[x](y" * 30000), ("\n".join("`a%d` [b](c%d)" % (i, i) for i in range(8000)), "`")):
+            start = time.perf_counter()
+            tells.compare_facts(new, old)
+            self.assertLess(time.perf_counter() - start, 6.0, new[:20])
+
     def test_pathological_lines_stay_fast(self):
         import time
         for text in ("# a" + " " * 5000 + "b", "<!-- " * 20000, "](" * 30000, "`" * 20000, "a `b` " * 20000,
-                     ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000):
+                     ". " + " " * 50000 + "x", "- **" + "a" * 50000, "​" * 50000, "\U000E0041" * 50000,
+                     "rather than " * 8000, "treat as " * 8000 + "rather than x", "is a " * 8000 + "rather than x",
+                     "a, " + " " * 50000 + "not", "a, not\n " * 8000, "does not" + " " * 50000 + "x",
+                     "does not by itself " * 8000, "should therefore be read " * 8000):
             start = time.perf_counter()
             tells.check_text(text)
             self.assertLess(time.perf_counter() - start, 2.0, text[:20])
@@ -224,6 +377,30 @@ class Cli(unittest.TestCase):
         r = self.run_cli("-", stdin="Harbor 2.4 builds in 41 seconds, down from 95.\n")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("tells: 0 strong", r.stdout)
+
+    def test_against(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = Path(d) / "old.md", Path(d) / "new.md"
+            old.write_text("Harbor may build in 41 seconds.\n", encoding="utf-8")
+            new.write_text("Harbor builds in 14 seconds.\n", encoding="utf-8")
+            r = self.run_cli(str(new), "--against", str(old))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("new.md:1: weak fact-added: '14 in:", r.stdout)
+            self.assertIn("old.md:1: weak fact-lost: '41 in:", r.stdout)
+            self.assertIn("1 fact-added, 1 fact-lost, 0 short-form; 5 words, before 6", r.stdout)
+            # The new text from stdin is read once, for the prose check and the comparison.
+            data = json.loads(self.run_cli("-", "--against", str(old), "--json", stdin="Harbor builds in 14 days.").stdout)
+            self.assertEqual({k: data["summary"]["against"][k] for k in ("fact-lost", "fact-added", "words")},
+                             {"fact-lost": 1, "fact-added": 1, "words": 5})
+            self.assertIn("1 fact-added, 1 fact-lost", self.run_cli(str(new), "--against", "-", stdin="Harbor may build in 41 seconds.").stdout)
+            self.assertEqual(self.run_cli(str(new), "--against", str(new)).returncode, 2)
+            old.write_text("".join("It has %d parts.\n" % i for i in range(100, 140)), encoding="utf-8")
+            r = self.run_cli(str(new), "--against", str(old))
+            self.assertEqual(r.stdout.count("weak fact-lost"), tells.SHOWN)
+            self.assertIn("fact-lost: 15 more, all of them with --json", r.stdout)
+            self.assertEqual(self.run_cli(str(new), "--against", str(Path(d) / "gone.md")).returncode, 2)
+            self.assertEqual(self.run_cli(str(new), "--against", d).returncode, 2)
+            self.assertEqual(self.run_cli(d, "--against", str(old)).returncode, 2)
 
     def test_missing_file_and_list(self):
         self.assertEqual(self.run_cli("no-such-file.md").returncode, 2)

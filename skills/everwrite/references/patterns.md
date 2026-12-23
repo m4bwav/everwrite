@@ -9,7 +9,8 @@ Not X but Y. The negative half names something nobody claimed so the positive ha
 - Before: "Harbor isn't just a build tool, it's a new way to ship."
 - After: "Harbor builds and deploys in one command."
 - Split form. Before: "This doesn't mean every option is equal. It means no system ranks them." After: "No system ranks the options, though they still differ."
-- Reversed form (common in Grok output): "prioritizing speed rather than purity". Keep "rather than" only when both halves carry information.
+- Reversed form: "prioritizing speed rather than purity", "a map, not a manual". Papers by the newest GPT models hold two to four of these per 1,000 words, papers from 2019 about one in 5,000. Readers mind them most where the writer turns down a flaw of their own work that nobody named: "a real gain rather than noise". Keep one when both halves carry information and you can name who holds the other view.
+- An edit that only removes "rather than" brings the contrast back as ", not Y". Rewrite the sentence around the point. The checker counts both forms together (`contrast-rate`).
 
 Staged setups and faux insight.
 - Before: "Here's what most teams get wrong: the cache is the bottleneck."
@@ -22,6 +23,7 @@ Arguing with no one.
 - Before: "A tempting approach would be to restart the service nightly, but that drops sessions. Tokens rotate in place."
 - After: "Tokens rotate in place, so sessions survive."
 - Keep or cut: if you can name who holds the objection (a reader, a source, an earlier decision), keep it and answer it with a reason. If nobody holds it, cut it.
+- Disclaimers (counted by `disclaimer-rate`: papers by GPT-5.6 and GPT-6 hold 35 to 110 times as many as papers from 2019). Before: "Recall rose from 0.71 to 0.78 on two public sets. This does not establish that the method generalizes, and the gain should not be read as evidence of robustness." After: "Recall rose from 0.71 to 0.78 on two public sets." The scope is in the sentence already. A limit that readers would miss stays, once, as a fact: "Both sets are English news." (Only if the source says so.) Where the question is what some evidence shows, as in a court opinion or a review of studies, "it does not prove" is the answer and stays.
 
 Closers, fragments and kickers.
 - Before: "Caching cuts repeat work.\n\nThat's the real win."

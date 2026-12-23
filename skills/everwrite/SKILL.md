@@ -15,9 +15,9 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 ## Step 1: pick the depth
 
-- Chat reply, or anything under about 150 words: apply the hard rules while writing. No script, no audit pass.
+- Chat reply, or anything under about 150 words: apply the hard rules while writing. No script, no audit pass. When it reports on work you did, answer the last message first. Then say what you did, what came out, how the reader can check it, and what is still open: not done, not tested, or waiting for them. They haven't seen your files, notes or tool calls: explain or replace every name, ID or abbreviation that stands only there.
 - File deliverable or longer text: draft with Step 2, then run Step 3 and Step 4.
-- Edit mode (someone else's text): read [references/patterns.md](references/patterns.md), run the checker on the original, rewrite, run it again. Make the smallest edit that works and keep the author's structure where it isn't itself a tell.
+- Edit mode (someone else's text): read [references/patterns.md](references/patterns.md), run the checker on the original, rewrite, run it again with `--against ORIGINAL`. Make the smallest edit that works and keep the author's structure where it isn't itself a tell.
 - Detect mode ("is this AI?", "audit this", "flag but don't rewrite"): run the checker, add the judgment patterns from references/patterns.md, and report each finding as `line: pattern: quote: fix in a few words`. No rewrite, no score, no verdict on who wrote it. Detectors and people guess badly; named patterns are checkable.
 
 ## Step 2: draft with the rules
@@ -35,9 +35,9 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 Act on one sighting of these:
 
-- Not X but Y in any form: "not just X but Y", "It's not X, it's Y", "X isn't Y, it's Z", the split version ("This doesn't mean X. It means Y."), a clipped tail (", no guessing"). State Y. Keep a contrast only when the reader really believes X.
+- Not X but Y in any form: "not just X but Y", "It's not X, it's Y", "X isn't Y, it's Z", the split version ("This doesn't mean X. It means Y."), a clipped tail (", no guessing", ", not a guess"), "rather than X". State Y. Keep a contrast only when you can name who believes X. Swapping one form for another keeps the tell.
 - Staged setups: "Here's the thing", "The truth is", "What most people get wrong", "The best part: it learns", "What if I told you", "This matters", "Why it matters", "Why? Because". Make the point and let it stand.
-- Arguing with no one: "To be clear", "I'm not saying", "A tempting approach would be" aimed at an option nobody raised.
+- Arguing with no one: "To be clear", "I'm not saying", "A tempting approach would be" aimed at an option nobody raised, and denials of claims nobody made ("this does not establish", "should not be read as"). A doubt your source doesn't raise needs no answer. Give a limit once, where a reader would otherwise get it wrong; cut the rest and put no new claim in their place.
 - Closers and kickers: a one-line paragraph restating the last one, a last line echoing the first, "Looking ahead", stacked fragments ("No setup. No config. Just results."), an aphorism ("X is the language of Y"), "The future looks bright". End on the last concrete fact.
 - Inflated significance: "stands as a testament", "plays a pivotal role", "marks a shift", "reflects broader trends", "setting the stage for", a stock "Challenges and outlook" section. Keep the fact, drop the weight.
 - Shallow -ing riders tacked on for depth: ", highlighting...", ", ensuring...", ", showcasing...".
@@ -83,7 +83,7 @@ Claude (models from 2026-08-02; older ones by December 2026), Gemini and, since 
 
 ## Step 3: mechanical check
 
-Run `python scripts/tells.py <file>` from this skill's folder (or give the script's full path; `-` reads stdin; use `python3` where `python` is missing). It needs only Python 3.9 or later. It skips frontmatter, code, comments and URLs, plus any region between lines holding only `<!-- tells: off -->` and `<!-- tells: on -->` (put quoted examples there). It prints one line per hit (`file:line: severity category: match (hint)`) and exits 1 while any strong hit remains. Fix every strong hit, judge weak ones in context, and run it again until it exits 0. Its last line (`tells: N strong, N weak, ...`) is the evidence the check ran. It also reads every line, code included, for invisible characters (zero-width, soft hyphen, bidi controls, tag and variation-selector runs: strong) and odd spaces (no-break, narrow no-break, figure: weak). `--fix-hidden` strips them in place in one pass; don't hunt for them by eye. Flags: `--max-words N` (default 30), `--allow-dashes`, `--extra` (noisy checks for a slow edit: three negatives in a sentence, over ten words before the verb), `--wiki` (the file name is the page title the host prints, so a first heading repeating it is strong), `--fix-hidden`, `--json`, `--list`.
+Run `python scripts/tells.py <file>` from this skill's folder (or give the script's full path; `-` reads stdin; use `python3` where `python` is missing). It needs only Python 3.9 or later. It skips frontmatter, code, comments and URLs, plus any region between lines holding only `<!-- tells: off -->` and `<!-- tells: on -->` (put quoted examples there). It prints one line per hit (`file:line: severity category: match (hint)`) and exits 1 while any strong hit remains. Fix every strong hit, judge weak ones in context, and run it again until it exits 0. Its last line (`tells: N strong, N weak, ...`) is the evidence the check ran. It also reads every line, code included, for invisible characters (zero-width, soft hyphen, bidi controls, tag and variation-selector runs: strong) and odd spaces (no-break, narrow no-break, figure: weak). `--fix-hidden` strips them in place in one pass; don't hunt for them by eye. After a rewrite add `--against ORIGINAL`: it lists the numbers, names, links and code that went missing or came in (a file in git: `git show HEAD:FILE | python scripts/tells.py FILE --against -`). Flags: `--max-words N` (default 30), `--allow-dashes`, `--extra` (noisy checks for a slow edit: three negatives in a sentence, over ten words before the verb), `--wiki` (the file name is the page title the host prints, so a first heading repeating it is strong), `--fix-hidden`, `--json`, `--list`.
 
 Checking the script's output costs far fewer tokens than rereading a long document for dashes and word lists; spend the reread on Step 4.
 
@@ -91,7 +91,7 @@ A team that already lints docs in CI can use a maintained rule set there instead
 
 ## Step 4: audit what a script can't see
 
-For a file, check structure before sentences: from the opening, each section's first sentence and the close alone, can you restate the point? Do the point's key terms recur in most paragraphs? With claim headings, do the headings alone tell the story? Then read it as a cold reader who knows nothing of the subject: is each paragraph clear on its own, and does it answer the question the one before raised? A "see below" that covers for a missing earlier step means the order is wrong (exploratory essays may wander). Then reread once and answer two questions. What still reads as generated (structure, rhythm, staging, a triad, a kicker)? Did the rewrite add or drop any fact, name, number, date or claim? Fix what you find.
+For a file, check structure before sentences: from the opening, each section's first sentence and the close alone, can you restate the point? Do the point's key terms recur in most paragraphs? With claim headings, do the headings alone tell the story? Then read it as a cold reader who knows nothing of the subject: is each paragraph clear on its own, and does it answer the question the one before raised? A "see below" that covers for a missing earlier step means the order is wrong (exploratory essays may wander). Then reread once and answer two questions. What still reads as generated (structure, rhythm, staging, a triad, a kicker)? Did the rewrite add or drop any fact, name, number, date or claim, or lose a limit on one (may, about, only, unless, not)? `--against` lists names and numbers that stand in one text only; swapped small numbers, units, claims and limits need your eyes. Fix what you find.
 
 ## Output
 

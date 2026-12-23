@@ -4,6 +4,36 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261223-6 · 2026-12-23 · Release 1.8.0
+- because: C-20261222-1, C-20261223-2, C-20261223-3, C-20261223-4, C-20261223-5
+- files: plugin.json, .claude-plugin/plugin.json (version)
+- Version 1.7.1 to 1.8.0, tag v1.8.0. Minor: the option `--against ORIGINAL`, two weak rates per document, fewer single hits on "rather than", and what a closing reply has to hold. No new strong rule, so a file that passed still passes.
+
+### C-20261223-5 · 2026-12-23 · Repairs from a second reading
+- because: R-20261222-1, R-20261223-1, R-20261223-2, L-017, L-018
+- files: scripts/tells.py (`main`, `OPTION`, `disowned`, `DISCLAIMER`), scripts/test_tells.py (test_against, test_rather_than_by_kind, test_disclaimer_rate), SKILL.md (Step 4), references/patterns.md (Arguing with no one)
+- `tells.py - --against OLD` read stdin twice and compared an empty text; it reads it once now. "Rather than X, we could Y" weighs two options and is no single hit. "Did not establish", "would not" and "does not constitute" left the disclaimers: courts rule with them, and the same model papers are flagged without them. Step 4 says what the comparison can't see: swapped small numbers and units.
+
+### C-20261223-4 · 2026-12-23 · What a reply that reports on finished work has to hold
+- because: R-20261223-3, L-016
+- files: SKILL.md (Step 1, chat reply)
+- The bullet for chat replies said only to apply the hard rules. It now asks for the answer to the last message, what was done, what came out, how to check it and what is still open, and for an explanation of names that stand only in the agent's own files.
+
+### C-20261223-3 · 2026-12-23 · Disclaimers counted per document
+- because: R-20261223-2
+- files: scripts/tells.py (new `disclaimer-rate`; `rate` now serves `contrast-rate` too), scripts/test_tells.py (test_disclaimer_rate, Speed), SKILL.md (Patterns, "Arguing with no one"), references/patterns.md (Arguing with no one)
+- New weak hit, once per file, with the line numbers: "does not establish", "should not be read as", "we do not claim" and their kin over 0.3 per 1,000 words. The guidance: a doubt the source doesn't raise needs no answer, a limit stands once, and nothing new goes in where a disclaimer came out.
+
+### C-20261223-2 · 2026-12-23 · `--against`: what a rewrite lost or added
+- because: R-20261223-1, L-015
+- files: scripts/tells.py (`--against`, `compare_facts` and its helpers), scripts/test_tells.py (class Against, Speed, Cli), SKILL.md (Step 1 edit mode, Step 3 flags, Step 4 question), README.md (usage)
+- New weak hits `fact-added` and `fact-lost` for numbers, names, link targets and code, and `short-form` for an abbreviation whose full name went. The original can come from stdin, so a file under git needs no copy. The Step 4 question now names the limits (may, about, only, unless, not), which the script can't judge.
+
+### C-20261222-1 · 2026-12-22 · Contrast pair counted per document, single "rather than" hits by kind
+- because: R-20261222-1
+- files: scripts/tells.py (`contrast`, new `contrast-rate`), scripts/test_tells.py (test_rather_than_by_kind, test_contrast_rate, Speed), SKILL.md (Patterns, first bullet), references/patterns.md (Not X but Y)
+- The weak hit on every "rather than" is now a weak hit on the kinds that readers marked, with the kind in the hint. New weak `contrast-rate`, once per file: "rather than" and ", not Y" together over 1.5 per 1,000 words, with the counts and line numbers. The guidance asks who holds the rejected view and says that swapping the form is no cure.
+
 ### C-20261223-1 · 2026-12-23 · Release 1.7.1
 - because: C-20261218-1
 - files: plugin.json, .claude-plugin/plugin.json (version)

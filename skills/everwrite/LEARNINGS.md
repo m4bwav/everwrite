@@ -6,6 +6,30 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
+### L-018 · 2026-12-23 · Assert what only the right input can give
+- Trigger: `tells.py - --against OLD` read stdin twice, so the comparison saw an empty text and called every fact lost. The test for that route passed: it asked for one lost fact, and an empty text gives that too.
+- Hypothesis: a check on the loss alone can't tell "compared" from "compared with nothing".
+- Rule: in a test of a route (stdin, a flag, a pipe) assert a value that an empty or missing input can't produce, such as the word count or something that came in.
+- Evidence: C-20261223-5; test_against in scripts/test_tells.py
+
+### L-017 · 2026-12-23 · Try a phrase rule on the trade that lives by the phrase
+- Trigger: `disclaimer-rate` flagged 1 of 524 human documents nobody had opened, and up to 8.5% of court opinions. Single "rather than" hits looked fine on papers and were kept by the reader in 28 of 31 cases on design proposals.
+- Hypothesis: a large mixed set of human text hides the one genre where the phrase does honest work (courts rule on what evidence establishes, proposals weigh one option against another).
+- Rule: before a phrase rule ships, name the trade that needs the phrase, run the rule on a few hundred of its texts and read the hits. Then drop the variants that only that trade uses.
+- Evidence: R-20261223-2, R-20261222-1
+
+### L-016 · 2026-12-23 · Asking for a part "even if it is nothing" breeds a stock line
+- Trigger: a sentence that asked for "what is left for them to do, even if that is nothing" made one writer close most of its replies with "no further action", once under work that had failed. A reader model still counted the part as present.
+- Hypothesis: the escape clause names an answer that always fits, and a yes-or-no judge can't tell it from a real one.
+- Rule: name the concrete things to report ("not done, not tested, or waiting for them") and leave out the clause for the empty case. After a wording change, read the endings and count the sentence that repeats before trusting a judge's score.
+- Evidence: R-20261223-3
+
+### L-015 · 2026-12-23 · Compare what can be compared exactly, and leave meaning to a question
+- Trigger: a check for lost limits ("may", "only", "not") by the words around them was right in five or six of nine alarms on the rewrites it was tuned on, and in one to three of eighteen on another source and other models.
+- Hypothesis: a rewrite changes the neighbours of a limit as well, so word overlap finds the wrong sentence or takes a paraphrase for a loss. More tuning only fits the set at hand.
+- Rule: a comparison of two texts ships only what is exact (numbers, names, links, code). For meaning, name the thing in the question the model answers. Freeze a rule and try it on another source before it ships.
+- Evidence: R-20261223-1; the limit check was dropped before release
+
 ### L-014 · 2026-11-21 · A rule meant for the opening needs a paragraph index, not a line number
 - Trigger: stock leads ("Imagine...") are fine mid-document, so a strong rule would misfire anywhere but the first prose paragraph.
 - Hypothesis: only the place among the paragraphs tells an opening from the same words later on. A line number shifts with headings and front matter.
