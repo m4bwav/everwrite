@@ -79,6 +79,18 @@ Best sources (primary first): Wikipedia "Signs of AI writing" and its cited stud
 
 ## Findings log
 
+### R-20261223-1 · 2026-12-23 · Testing: what a model's rewrite loses, and what a script can see of it
+- Summary: A study let 23 model versions rewrite scientific abstracts. On average the rewrites kept 75 to 90% of the numbers and 70 to 87% of the capitalised terms. Two raters also found abbreviations left without their full name, changed notation and dropped details. A detector trained on one model version caught 99% of its texts and under 4% of the next version's, so word lists and detectors carry a date.
+- Measured here on 122 rewrites of passages from Python PEPs, Rust RFCs and Swift proposals, all written before November 2022, by five local models told to keep every fact, or to shorten and lose nothing important. Kept: 93% of 237 numbers, 93% of 592 names, 71% of 48 link targets, 92% of 406 pieces of inline code. Half of the rewrites had lost or added at least one. Three links were invented, and one snippet was "corrected" from `=` to `==`.
+- The check: `tells.py NEW --against OLD` compares the four as sets. On the last source, untouched until the check was frozen, 58 of 60 hits were real differences; the other two were contractions read as names, fixed since. Planted losses found: 95 of 97 changed numbers, and 149 of 155 names that no longer stood anywhere in the text.
+- Tried and left out: finding a lost "may", "only" or "not" by the words around it. On the texts it was tuned on, five or six of nine alarms were right. On the next source it was one of eighteen for certain and two arguably, with three in ten planted losses found.
+- Asking a model does better there. gemma4:26b compared 48 rewrites with one planted loss each. The Step 4 question as it stood named 9 of the losses, the same question with the limits spelled out named 23; for "only" it went from 0 to 8 of 16. On clean rewrites it listed two points per text instead of one.
+- Limits: local models, English technical prose. A rewrite that keeps every number and name can still swap them, and no set comparison sees that.
+- Track: testing
+- Sources: https://arxiv.org/abs/2610.11599
+- Magnitude: 0.3
+- Applied: C-20261223-2
+
 ### R-20261222-1 · 2026-12-22 · Subject: "rather than" and ", not Y" grew together, and one replaces the other
 - Summary: Olzama and co-authors counted contrast forms in NLP papers from 2019 to 2026 and marked single uses as legitimate or annoying. Per 1,000 words "rather than" went from 0.13 to 0.99 and ", not Y" from 0.05 to 0.20, while "not X but Y" hardly moved (0.10 to 0.13). About one 2026 use in ten annoys a reader, almost no 2019 use does. The uses that annoy most turn down a claim about the author's own work that nobody made. Revision by a model adds ", not Y", and an instruction to be honest adds "rather than". Removing the phrase moves its job into another form.
 - Measured with their labels (913 uses from after 2019, annoying to either reader against legitimate to both): the old rule hit every "rather than", and 20 to 25% of its hits annoyed. Five kinds as single hits (it opens the sentence, says how not to read something, sets one word against another, denies a flaw): 58% on the half used to choose them, 45% on the other half, 60% on papers by a different model family; uses without a hit 14 to 17%. The price: only a third to a half of the annoying uses are single hits now, the rest is left to the rate.

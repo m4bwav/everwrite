@@ -235,7 +235,91 @@ class Hidden(unittest.TestCase):
         self.assertEqual(n, 5)
 
 
+class Against(unittest.TestCase):
+    """--against: what a rewrite lost or added (R-20261223-1)."""
+
+    OLD = ("# Harbor 2.4\n\nThe Model Context Protocol (MCP) server of Harbor may reduce build time by about 37% on projects "
+           "with 1,500 files\nor more. It does not support Windows 10 unless the long path setting is on. The team of Jane Doe "
+           "measured it on 5 March 2026.\nUse the cache only when the disk has 20 GB free.\n")
+
+    def found(self, new, old=None):
+        return {(h["category"], h["in"], h["match"].split(" in: ")[0]) for h in tells.compare_facts(new, old or self.OLD)}
+
+    def test_same_text_and_harmless_rewording(self):
+        self.assertEqual(self.found(self.OLD), set())
+        new = ("# Harbor 2.4\n\nHarbor's MCP server (Model Context Protocol) may cut build time by about 37 percent on projects of 1500 "
+               "files or more. Windows 10 is not supported unless the long path setting is on. Jane Doe's team measured it on "
+               "March 5, 2026. Use the cache only when twenty GB of disk are free.\n")
+        self.assertEqual(self.found(new), set())
+
+    def test_planted_changes(self):
+        for old_part, new_part, want in (
+                ("37%", "73%", {("fact-added", "new", "73"), ("fact-lost", "old", "37")}),
+                ("with 1,500 files\nor more", "of any size", {("fact-lost", "old", "1,500")}),
+                ("on 5 March 2026", "in March 2026", {("fact-lost", "old", "5")}),
+                ("on 5 March 2026", "in 2026", {("fact-lost", "old", "5"), ("fact-lost", "old", "March")}),
+                ("The team of Jane Doe", "The team", {("fact-lost", "old", "Jane Doe")}),
+                ("The team of", "The Google team of", {("fact-added", "new", "Google")}),
+                ("Model Context Protocol (MCP)", "MCP", {("short-form", "new", "MCP"), ("fact-lost", "old", "Model Context Protocol")}),
+                ("about 37%", "37%", {("fact-lost", "old", "37")}),
+                ("or more", "", {("fact-lost", "old", "1,500")})):
+            self.assertIn(old_part, self.OLD)
+            got = self.found(self.OLD.replace(old_part, new_part))
+            self.assertTrue(want <= got, (new_part, want - got))
+            self.assertLessEqual(len(got), len(want) + 1, (new_part, got))
+
+    def test_ways_to_write_a_number(self):
+        same = (("10k rows", "10,000 rows"), ("three of the runs", "3 of the runs"), ("on 2026-03-05", "on 5 March 2026"),
+                ("half of the runs", "50% of the runs"), ("version 1.7.0 is out", "1.7.0 is out"), ("1. One\n2. Two", "- One\n- Two"))
+        for a, b in same:
+            self.assertEqual(self.found("It took " + a + ".", "It took " + b + "."), set(), (a, b))
+            self.assertEqual(self.found("It took " + b + ".", "It took " + a + "."), set(), (b, a))
+        self.assertIn(("fact-added", "new", "1.7.1"), self.found("It is 1.7.1.", "It is 1.7.0."))
+        self.assertEqual(self.found("It takes 1.5 million rows.", "It takes 1,500,000 rows."), set())
+        self.assertEqual(self.found("About 37% of 40.", "37% of about 40."), {("fact-lost", "old", "40")})
+
+    def test_edges(self):
+        for a, b in (("", ""), ("", self.OLD), (self.OLD, ""), ("\n\n", "word"), ("| a | 12 |\n|---|---|\n", "12")):
+            self.assertIsInstance(tells.compare_facts(a, b), list)
+        self.assertEqual({c for c, _, _ in self.found("Nothing.")}, {"fact-lost"})
+        self.assertEqual(self.found("It runs on macOS.", "It runs on Mac OS."), set())
+        self.assertEqual(self.found("The cache was seen (it is old).", "The cache I've seen (There's an old one)."), set())
+        self.assertEqual(self.found("The page is long.", "We read Simon's page and it is long."), {("fact-lost", "old", "Simon's")})
+        # A name at the start of a wrapped line is a name, not the first word of a sentence.
+        self.assertEqual(self.found("It was built there.", "It was built by\nHarbor there."), {("fact-lost", "old", "Harbor")})
+
+    CODE = ("Set `retries=5` and read [the guide](docs/guide.md#retries) or https://example.org/a_b(c), see `harbor\nbuild`.\n\n"
+            "```sh\nharbor init\nharbor build --fast\n```\n")
+
+    def test_code_and_links_stay_as_they_are(self):
+        code = self.CODE
+        self.assertEqual(self.found(code, code), set())
+        # Other words around them, a new line break inside the code, inline code moved into a block: nothing changed.
+        self.assertEqual(self.found("Read [this](docs/guide.md#retries), https://example.org/a_b(c)\nand `harbor build`.\n\n"
+                                    "```\nretries=5\nharbor init\nharbor build --fast\n```\n", code), set())
+        for old_part, new_part, want in (
+                ("retries=5", "retries=3", {("fact-added", "new", "retries=3"), ("fact-lost", "old", "retries=5")}),
+                ("docs/guide.md#retries", "docs/guide.md#retry", {("fact-added", "new", "docs/guide.md#retry"),
+                                                                  ("fact-lost", "old", "docs/guide.md#retries")}),
+                (" or https://example.org/a_b(c)", "", {("fact-lost", "old", "https://example.org/a_b(c")}),
+                ("harbor init\nharbor build --fast", "harbor run\nharbor test", {("fact-added", "new", "harbor run"), ("fact-lost", "old", "harbor init")}),
+                ("the guide", "`the guide`", set())):
+            self.assertIn(old_part, code)
+            self.assertEqual(self.found(code.replace(old_part, new_part), code), want, new_part)
+        lines = {h["match"]: h["line"] for h in tells.compare_facts("Nothing here.", code)}
+        self.assertEqual((lines["retries=5"], lines["harbor build"], lines["harbor init"]), (1, 1, 5))
+
+
 class Speed(unittest.TestCase):
+    def test_against_stays_fast(self):
+        import time
+        many = " ".join("Item%d costs %d and may fail when the Reader %d stops." % (i, i, i) for i in range(4000))
+        for new, old in ((many, many[::-1]), (many, many), ("(A" * 30000, "a (AB) " * 20000), ("Ab " * 40000, "1," * 60000),
+                         ("`a` `` b " * 20000, "[x](y" * 30000), ("\n".join("`a%d` [b](c%d)" % (i, i) for i in range(8000)), "`")):
+            start = time.perf_counter()
+            tells.compare_facts(new, old)
+            self.assertLess(time.perf_counter() - start, 6.0, new[:20])
+
     def test_pathological_lines_stay_fast(self):
         import time
         for text in ("# a" + " " * 5000 + "b", "<!-- " * 20000, "](" * 30000, "`" * 20000, "a `b` " * 20000,
@@ -265,6 +349,28 @@ class Cli(unittest.TestCase):
         r = self.run_cli("-", stdin="Harbor 2.4 builds in 41 seconds, down from 95.\n")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("tells: 0 strong", r.stdout)
+
+    def test_against(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = Path(d) / "old.md", Path(d) / "new.md"
+            old.write_text("Harbor may build in 41 seconds.\n", encoding="utf-8")
+            new.write_text("Harbor builds in 14 seconds.\n", encoding="utf-8")
+            r = self.run_cli(str(new), "--against", str(old))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("new.md:1: weak fact-added: '14 in:", r.stdout)
+            self.assertIn("old.md:1: weak fact-lost: '41 in:", r.stdout)
+            self.assertIn("1 fact-added, 1 fact-lost, 0 short-form; 5 words, before 6", r.stdout)
+            data = json.loads(self.run_cli("-", "--against", str(old), "--json", stdin="Harbor builds.").stdout)
+            self.assertEqual(data["summary"]["against"]["fact-lost"], 1)
+            self.assertIn("1 fact-added, 1 fact-lost", self.run_cli(str(new), "--against", "-", stdin="Harbor may build in 41 seconds.").stdout)
+            self.assertEqual(self.run_cli(str(new), "--against", str(new)).returncode, 2)
+            old.write_text("".join("It has %d parts.\n" % i for i in range(100, 140)), encoding="utf-8")
+            r = self.run_cli(str(new), "--against", str(old))
+            self.assertEqual(r.stdout.count("weak fact-lost"), tells.SHOWN)
+            self.assertIn("fact-lost: 15 more, all of them with --json", r.stdout)
+            self.assertEqual(self.run_cli(str(new), "--against", str(Path(d) / "gone.md")).returncode, 2)
+            self.assertEqual(self.run_cli(str(new), "--against", d).returncode, 2)
+            self.assertEqual(self.run_cli(d, "--against", str(old)).returncode, 2)
 
     def test_missing_file_and_list(self):
         self.assertEqual(self.run_cli("no-such-file.md").returncode, 2)

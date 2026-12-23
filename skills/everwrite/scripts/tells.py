@@ -7,6 +7,8 @@ Part of the everwrite skill. Standard library only, Python 3.9 or later.
     python tells.py -                     read stdin
     python tells.py --list                print every rule and the stock-word list
     python tells.py --fix-hidden FILE     strip invisible characters and odd spaces in place, then check
+    python tells.py NEW --against OLD     also list numbers, names, links and code that the rewrite lost or added
+    git show HEAD:NEW | python tells.py NEW --against -     the same, with the original from stdin
 
 Invisible characters are checked on every line, code included; they are file hygiene, not a
 watermark (Claude's and Gemini's text watermarks are statistical and add no characters).
@@ -215,8 +217,8 @@ def _blank(match):
     return " " * len(match.group(0))
 
 
-def blank_code_spans(line):
-    """Blank inline code: a run of k backticks up to the next run of exactly k (CommonMark)."""
+def blank_code_spans(line, spans=None):
+    """Blank inline code: a run of k backticks up to the next run of exactly k (CommonMark). spans gets (offset, code)."""
     out, i, n = list(line), 0, len(line)
     while i < n:
         if line[i] != "`":
@@ -241,6 +243,8 @@ def blank_code_spans(line):
             i = j
             continue
         out[i:close + k] = " " * (close + k - i)
+        if spans is not None:
+            spans.append((j, line[j:close]))
         i = close + k
     return "".join(out)
 
@@ -663,6 +667,196 @@ def check_text(text, max_words=30, allow_dashes=False, page_title=None, extra=Fa
     return unique, words
 
 
+# What a rewrite did to the facts (--against). Numbers, names, link targets and code are compared as sets, so a hit is
+# exact: the thing stands in one of the two texts only. A "may", "only" or "not" that went, and a new relation between
+# the same facts, cannot be seen this way: the words around them change too, and a check for it was wrong in most of its
+# alarms on texts it was not tuned on. That stays a question for the reader (Step 4). Rewrites by 23 model versions kept
+# 75 to 90% of the numbers and 70 to 87% of the names (R-20261223-1).
+MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MONTH = re.compile(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+                   r"(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?)(?=,? ?\d)|(?<=\d )(?:January|February|March|April|May|"
+                   r"June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b")
+NUMBER_WORDS = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split())}
+NUMBER_WORDS.update({"twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "ninety": "90",
+                     "hundred": "100", "thousand": "1000", "once": "1", "twice": "2", "double": "2", "both": "2",
+                     "half": "50", "quarter": "25", "first": "1", "second": "2", "third": "3", "fourth": "4",
+                     "fifth": "5", "single": "1"})
+SCALES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "billion": 1e9}
+NUMBER = re.compile(r"(?<![\d.,])\d+(?:,\d{3})*(?:\.\d+)*(?!\d)(?:([kKM])\b| (thousand|million|billion)\b)?")
+TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9&+#]*(?:['\u2019_-][A-Za-z0-9]+)*")
+KEYWORDS = {"must", "not", "may", "shall", "should", "required", "recommended", "optional"}  # RFC 2119, no names
+CONTRACTION = re.compile(r"['\u2019](?:ve|m|d|ll|re|t)$|^(?:it|that|there|here|what|let|who|where|how|he|she)['\u2019]s$", re.I)  # nor are "I've" and "There's"
+ROUGH_BEFORE = re.compile(r"(?:~|\u2248|\b(?:about|around|some|roughly|approximately|circa|nearly|almost|at (?:least|most)|up to|over|under|"
+                          r"above|below|(?:more|less|fewer) than|estimated))\s*(?:[$\u20AC\u00A3]\s?)?$", re.I)
+ROUGH_AFTER = re.compile(r"\+|\s?%?(?:\s[\w-]+){0,2}\s(?:or (?:so|more|less|fewer)|at (?:least|most))\b", re.I)
+LINK = re.compile(r"https?://[^\s<>\"'`]+|(?<=\]\()[^)\s]+")
+SHOWN = 25  # hits per kind on the screen; --json has them all
+
+
+def number_forms(match):
+    """The ways a number may be written: 1,500 and 1500; 05 and 5; 10k, 10 thousand and 10000."""
+    plain = re.match(r"[\d.,]+", match.group(0)).group(0).replace(",", "")
+    plain = plain.lstrip("0") or "0" if "." not in plain else plain
+    forms, scale = {plain}, match.group(1) or match.group(2)
+    if scale and plain.count(".") < 2:
+        forms.add("%d" % round(float(plain) * SCALES[scale.lower()]))
+    return forms
+
+
+def bare(word):
+    """A word for comparison: no possessive, no plural s, lower case."""
+    word = re.sub(r"['\u2019]s?$", "", word.lower())
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
+def spelled_out(text):
+    """{abbreviation: full name} for every "Full Name (FN)" and "FN (full name)" in the text."""
+    found = {}
+    for m in re.finditer(r"\(([A-Z][A-Za-z0-9]{1,9})\)|\b([A-Z][a-z0-9]{0,8}[A-Z][A-Za-z0-9]{0,8}) \(([^()\n]{3,80})\)", text):
+        short = m.group(1) or m.group(2)
+        letters = re.sub(r"[^A-Z0-9]", "", short.rstrip("s")).lower()
+        words = re.findall(r"[A-Za-z0-9]+", m.group(3) or text[max(0, m.start() - 90):m.start()])
+        if len(letters) < 2 or not words:
+            continue
+        sizes = [len(words)] if m.group(3) else range(1, min(len(words), 9) + 1)
+        for size in sizes:
+            part = words[-size:]
+            if letters in ("".join(w[0] for w in part).lower(),
+                           "".join(w[0] for w in part if w.lower() not in SMALL_WORDS).lower()):
+                found[short.rstrip("s")] = " ".join(part)
+                break
+    return found
+
+
+def fact_items(text):
+    """Numbers (line, match, words around it, is it "about" or "at least") and names (line, words) of the prose."""
+    numbers, names = [], []
+    for para in paragraphs(list(prepare(text))):
+        kind, starts, pos, parts = para[0][3], [], 0, []
+        for lineno, prose, _, _ in para:
+            starts.append(pos)
+            parts.append(prose)
+            pos += len(prose) + 1
+        body = LIST_ITEM.sub(_blank, "\n".join(parts), count=1)
+
+        def line_at(offset):
+            return para[bisect.bisect_right(starts, offset) - 1][0]
+
+        for m in NUMBER.finditer(body):
+            around = " ".join(body[max(0, m.start() - 25):m.end() + 25].split())
+            rough = ROUGH_BEFORE.search(body[max(0, m.start() - 20):m.start()]) or ROUGH_AFTER.match(body[m.end():m.end() + 40])
+            numbers.append((line_at(m.start()), m, around, bool(rough)))
+        run, last_end = [], -1
+        for m in TOKEN.finditer(body):
+            word = m.group(0)
+            capitals = sum(c.isupper() for c in word)
+            before = body[max(0, m.start() - 6):m.start()].rstrip()
+            opens = not body[:m.start()].strip() or before[-1:] in tuple(".!?:\"'\u201C\u2018(*_|-")
+            is_name = word[0].isupper() and len(word) > 1 and word.lower() not in SMALL_WORDS and word.lower() not in KEYWORDS and \
+                not CONTRACTION.search(word) and (
+                capitals > 1 or (kind not in ("heading", "table") and not opens))
+            if is_name:
+                if run and body[last_end:m.start()].isspace():
+                    run[-1][1].append(word)
+                else:
+                    run.append((line_at(m.start()), [word]))
+                last_end = m.end()
+        names += run
+    return numbers, names
+
+
+def verbatim(text):
+    """(line, link target or piece of code) for all that a rewrite must leave exactly as it is."""
+    found, para, fence = [], [], None
+
+    def close():  # inline code may run over a line end, so a paragraph is read as one string
+        body, spans = "\n".join(line for _, line in para), []
+        rest = blank_code_spans(body, spans)
+        spans += [(m.start(), m.group(0).rstrip(".,;:!?*_)]")) for m in LINK.finditer(rest)]
+        starts = [0]
+        for _, line in para:
+            starts.append(starts[-1] + len(line) + 1)
+        found.extend((para[bisect.bisect_right(starts, at) - 1][0], item) for at, item in sorted(spans))
+        para.clear()
+
+    for lineno, line in enumerate(text.splitlines(), 1):
+        m = FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not line.strip()[len(m.group(1)):].strip():
+                fence = None
+            else:
+                found.append((lineno, line))
+        elif m or not line.strip():
+            close()
+            fence = m.group(1) if m else None
+        else:
+            para.append((lineno, line))
+    close()
+    return [(lineno, " ".join(item.split())) for lineno, item in found if item.strip()]
+
+
+def compare_facts(new, old):
+    """Hits for what NEW lost or added against OLD; "in" says which of the two texts the line is in."""
+    hits = []
+
+    def add(where, lineno, category, match, hint):
+        hits.append({"line": lineno, "severity": "weak", "category": category, "match": match[:90], "hint": hint, "in": where})
+
+    sides = {"new": (new, fact_items(new)), "old": (old, fact_items(old))}
+    numbers_in, words_in, rough_in, flat, joined = {}, {}, {}, {}, {}
+    for side, (text, (numbers, _)) in sides.items():
+        flat[side] = " ".join(text.split())
+        joined[side] = re.sub(r"[\W_]+", "", text.lower())
+        words_in[side] = {bare(w) for t in TOKEN.findall(text) for w in [t] + re.split(r"[-'\u2019]", t) if w}
+        numbers_in[side] = {f for m in NUMBER.finditer(text) for f in number_forms(m)}
+        lower = set(re.findall(r"[a-z]+", text.lower()))
+        numbers_in[side] |= {NUMBER_WORDS[w] for w in lower if w in NUMBER_WORDS}
+        months = {m.group(0)[:3].lower() for m in MONTH.finditer(text)}
+        numbers_in[side] |= {str(i) for i, name in enumerate(MONTHS, 1) if name in months}
+        rough_in[side] = {}
+        for _, m, _, rough in numbers:
+            for f in number_forms(m):
+                rough_in[side].setdefault(f, []).append(rough)
+    for side, other, category, hint in (
+            ("new", "old", "fact-added", "not in the original: give its source or take it out"),
+            ("old", "new", "fact-lost", "in the original only: put it back, or say why it went")):
+        text, (numbers, names) = sides[side]
+        done, last = set(), -1
+        for lineno, m, around, rough in numbers:
+            forms = number_forms(m)
+            if forms & done:
+                continue
+            if not forms & numbers_in[other]:
+                done |= forms
+                add(side, lineno, category, "%s in: %s" % (m.group(0), around), hint)
+            elif side == "old" and rough and any(f in rough_in["new"] and not any(rough_in["new"][f]) and all(rough_in["old"][f]) for f in forms):
+                done |= forms
+                add(side, lineno, category, "%s in: %s" % (m.group(0), around), "a rough number in the original, exact now")
+        for lineno, run in names:
+            name = " ".join(run)
+            gone = [w for w in run if bare(w) not in words_in[other]
+                    and not (MONTH.match(w + " 1") and str(MONTHS.index(w[:3].lower()) + 1) in numbers_in[other])]
+            tight = re.sub(r"[\W_]+", "", name.lower())      # "Mac OS" and "macOS"
+            if gone and name.lower() not in done and not (len(tight) > 4 and tight in joined[other]):
+                done.add(name.lower())
+                add(side, lineno, category, name, hint)
+        for lineno, item in verbatim(text):
+            if item in flat[other] or item in done:
+                continue
+            done.add(item)
+            if lineno != last + 1:      # the next line of the same block is no news
+                add(side, lineno, category, item, "code and links stay exactly as they are: " + hint.split(":")[0])
+            last = lineno
+    words = " ".join(re.findall(r"[a-z0-9]+", new.lower()))
+    for short, full in spelled_out(old).items():
+        use = re.search(r"\b%s" % re.escape(short), new)
+        if use and full.lower() not in words:
+            add("new", 1 + new.count("\n", 0, use.start()), "short-form", short, "its full name (%s) is gone; spell it out at first use" % full)
+    order = {"fact-added": 0, "short-form": 1, "fact-lost": 2}
+    return sorted(hits, key=lambda h: (order[h["category"]], h["line"]))
+
+
 def gather(paths):
     files = []
     for p in paths:
@@ -698,6 +892,8 @@ def print_rules():
     print("  another or denies a flaw nobody named; contrast-rate (weak, once per file): \"rather than\" and \", not Y\"")
     print("  together over %.1f per 1,000 words, from %d uses and %d words up" % (CONTRAST_RATE, CONTRAST_USES, CONTRAST_WORDS))
     print("  with --extra (weak, noisy): negative-stack, slow-start")
+    print("  with --against ORIGINAL (weak): fact-added and fact-lost (numbers, names, link targets, code), short-form (an")
+    print("  abbreviation whose full name went)")
     print("  also (strong): repeated-heading (a heading straight under one with the same words, or with --wiki the")
     print("  first heading repeating the page title the host prints from the file name) and repeated-text (the same")
     print("  paragraph or list item twice in a row)")
@@ -721,6 +917,9 @@ def main(argv=None):
     ap.add_argument("--extra", action="store_true",
                     help="also run the noisy checks: negative-stack (three negatives in a sentence) and slow-start "
                          "(over ten words before the main verb)")
+    ap.add_argument("--against", metavar="ORIGINAL",
+                    help="the text before the rewrite (- for stdin): also list the numbers, names, link targets and code "
+                         "that the one file given lost or added, and abbreviations whose full name went")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--list", action="store_true", help="print the rules and the stock-word list")
     ap.add_argument("--fix-hidden", action="store_true",
@@ -736,6 +935,10 @@ def main(argv=None):
         files = gather(args.paths)
     except FileNotFoundError as exc:
         print("tells: no such file: %s" % exc, file=sys.stderr)
+        return 2
+    if args.against is not None and (len(files) != 1 or args.against == files[0] or
+                                     args.against != "-" and not Path(args.against).is_file()):
+        print("tells: --against takes one file to check and another one that exists, the original", file=sys.stderr)
         return 2
     if args.fix_hidden:
         if "-" in files:
@@ -765,12 +968,31 @@ def main(argv=None):
     strong = sum(1 for h in report if h["severity"] == "strong")
     weak = len(report) - strong
     summary = {"strong": strong, "weak": weak, "words": total_words, "files": len(files)}
+    if args.against is not None:
+        new, old = read(files[0]), read(args.against)
+        facts = compare_facts(new, old)
+        for h in facts:
+            name = args.against if h.pop("in") == "old" else files[0]
+            h["file"] = "<stdin>" if name == "-" else name
+        report += facts
+        counts = [(c, sum(1 for h in facts if h["category"] == c)) for c in ("fact-added", "fact-lost", "short-form")]
+        size = len(WORD.findall(old))
+        summary["against"] = dict(counts, words=len(WORD.findall(new)), words_before=size)
     if args.json:
         print(json.dumps({"hits": report, "summary": summary}, ensure_ascii=False, indent=1))
     else:
+        shown = {}
         for h in report:
-            print("%s:%d: %s %s: %r (%s)" % (h["file"], h["line"], h["severity"], h["category"], h["match"], h["hint"]))
+            shown[h["category"]] = shown.get(h["category"], 0) + 1
+            if h["category"] not in ("fact-added", "fact-lost") or shown[h["category"]] <= SHOWN:
+                print("%s:%d: %s %s: %r (%s)" % (h["file"], h["line"], h["severity"], h["category"], h["match"], h["hint"]))
+        for c in ("fact-added", "fact-lost"):
+            if shown.get(c, 0) > SHOWN:
+                print("%s: %d more, all of them with --json" % (c, shown[c] - SHOWN))
         print("tells: %d strong, %d weak, %d words, %d file(s)" % (strong, weak, total_words, len(files)))
+        if args.against is not None:
+            print("against %s: %s; %d words, before %d" % (args.against, ", ".join("%d %s" % (n, c) for c, n in counts),
+                                                           summary["against"]["words"], size))
     return 1 if strong else 0
 
 

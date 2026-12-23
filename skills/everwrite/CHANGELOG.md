@@ -8,6 +8,11 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - because: C-20261218-1
 - files: plugin.json, .claude-plugin/plugin.json (version)
 - Version 1.7.0 to 1.7.1, tag v1.7.1. Patch: one weak residue rule (`while preserving`) and the notes of the refresh of 2026-12-18.
+### C-20261223-2 · 2026-12-23 · `--against`: what a rewrite lost or added
+- because: R-20261223-1, L-015
+- files: scripts/tells.py (`--against`, `compare_facts` and its helpers), scripts/test_tells.py (class Against, Speed, Cli), SKILL.md (Step 1 edit mode, Step 3 flags, Step 4 question), README.md (usage)
+- New weak hits `fact-added` and `fact-lost` for numbers, names, link targets and code, and `short-form` for an abbreviation whose full name went. The original can come from stdin, so a file under git needs no copy. The Step 4 question now names the limits (may, about, only, unless, not), which the script can't judge.
+
 ### C-20261222-1 · 2026-12-22 · Contrast pair counted per document, single "rather than" hits by kind
 - because: R-20261222-1
 - files: scripts/tells.py (`contrast`, new `contrast-rate`), scripts/test_tells.py (test_rather_than_by_kind, test_contrast_rate, Speed), SKILL.md (Patterns, first bullet), references/patterns.md (Not X but Y)

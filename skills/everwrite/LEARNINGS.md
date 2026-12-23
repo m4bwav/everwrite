@@ -6,6 +6,12 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
+### L-015 · 2026-12-23 · Compare what can be compared exactly, and leave meaning to a question
+- Trigger: a check for lost limits ("may", "only", "not") by the words around them was right in five or six of nine alarms on the rewrites it was tuned on, and in one to three of eighteen on another source and other models.
+- Hypothesis: a rewrite changes the neighbours of a limit as well, so word overlap finds the wrong sentence or takes a paraphrase for a loss. More tuning only fits the set at hand.
+- Rule: a comparison of two texts ships only what is exact (numbers, names, links, code). For meaning, name the thing in the question the model answers. Freeze a rule and try it on another source before it ships.
+- Evidence: R-20261223-1; the limit check was dropped before release
+
 ### L-014 · 2026-11-21 · A rule meant for the opening needs a paragraph index, not a line number
 - Trigger: stock leads ("Imagine...") are fine mid-document, so a strong rule would misfire anywhere but the first prose paragraph.
 - Hypothesis: only the place among the paragraphs tells an opening from the same words later on. A line number shifts with headings and front matter.
