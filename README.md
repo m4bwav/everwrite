@@ -28,6 +28,8 @@ Claude Code, as a plugin:
 /plugin install everwrite@everwrite
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/everwrite`.
+
 Any agent that reads personal skills: clone this repository and link or copy `skills/everwrite` into the agent's skills folder (`~/.claude/skills/everwrite`, `~/.agents/skills/everwrite` or `~/.copilot/skills/everwrite`). Hosted skill stores: zip the `skills/everwrite` folder and upload it.
 
 ## Evergreen
