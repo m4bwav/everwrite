@@ -11,13 +11,18 @@ It works in Claude Code, GitHub Copilot (VS Code and CLI), Codex, Cursor and any
 - Writes and edits reports, docs, READMEs, emails and release notes without the usual tells. Those include dashes everywhere, stock words, "not X but Y" contrasts, staged setups, inflated significance, bold labels on every bullet and chatbot sign-offs.
 - Never invents facts while rewriting. A vague true sentence beats a specific made-up one.
 - Detect mode: asked "is this AI slop?", it lists each pattern with the line, a quote and a short fix, and doesn't guess who wrote the text.
-- Ships `scripts/tells.py`, a checker that needs only Python 3.9 or later. It reads markdown or plain text, skips code, frontmatter, comments and URLs, prints one line per hit and exits 1 while a strong tell remains. The agent reads a few lines of output instead of rereading a long document, which saves tokens and leaves evidence that the check ran.
+- Checks a rewrite against the original: which numbers, names, links and pieces of code went missing or came in.
+- Knows the newer habits too: a page that describes itself ("scroll down to"), prose that repeats the request behind it, pompous and legal wording, announcements of a number of points that then doesn't match.
+- Ships `scripts/tells.py`, a checker that needs only Python 3.9 or later. It reads markdown or plain text, skips code, frontmatter, comments and URLs, prints one line per hit and exits 1 while a strong tell remains. Weak hits are listed for judgment and never change the exit code. The agent reads a few lines of output instead of rereading a long document, which saves tokens and leaves evidence that the check ran.
 
 ```
 python skills/everwrite/scripts/tells.py draft.md
 python skills/everwrite/scripts/tells.py --list      # every rule and the stock-word list
 python skills/everwrite/scripts/tells.py new.md --against old.md      # also the numbers, names, links and code a rewrite lost or added
+python skills/everwrite/scripts/tells.py --fix-hidden note.md         # remove invisible characters and odd spaces, then check
 ```
+
+It also reads a folder or stdin. `--wiki` adds a check for GitHub wiki pages, `--json` is for scripts, and `--extra` turns on two noisy checks. The [wiki](https://github.com/m4bwav/everwrite/wiki) has [every option with its output](https://github.com/m4bwav/everwrite/wiki/Commands), [what each category catches](https://github.com/m4bwav/everwrite/wiki/What-The-Checker-Flags), and recipes for a pre-commit hook and a CI step.
 
 ## Install
 
@@ -50,7 +55,7 @@ everwrite collects nothing. The skill is instructions for the agent, and its che
 
 ## Credits
 
-The patterns come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup) and from the ideas in [blader/humanizer](https://github.com/blader/humanizer), [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop), [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) and [gregorymm/humanize-text](https://github.com/gregorymm/humanize-text), all MIT licensed. The wording, the density rules and the checker are this project's own.
+The patterns come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup) and from the ideas in [blader/humanizer](https://github.com/blader/humanizer), [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop), [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) and [gregorymm/humanize-text](https://github.com/gregorymm/humanize-text), all MIT licensed. The rules on readability and plain wording draw on books about writing, among them Williams' *Style*, Pinker's *The Sense of Style*, Zinsser's *On Writing Well* and Garner's *Legal Writing in Plain English*; `RESEARCH.md` names the chapters. The wording, the density rules and the checker are this project's own.
 
 ## Listed in
 

@@ -66,6 +66,18 @@ python skills/everwrite/scripts/tells.py $files || {
 }
 """
 
+OLD = """# Release notes
+
+Version 2.0 parses files up to 40 MB about twice as fast as 1.4, measured by Ana Reyes.
+Call `parse(path, strict=True)` to refuse a bad file. It may warn on old files.
+"""
+
+NEW = """# Release notes
+
+Version 2.0 parses big files about twice as fast as 1.4.
+Call `parse(path)` to read a file; the [guide](https://example.com/guides) has more.
+"""
+
 CASES = [
     ("home-first-check", {"draft.md": DRAFT}, """
 python skills/everwrite/scripts/tells.py draft.md
@@ -108,6 +120,9 @@ python skills/everwrite/scripts/tells.py --allow-dashes note.md
     ("cmd-max-words", {"note.md": LONG}, """
 python skills/everwrite/scripts/tells.py note.md
 python skills/everwrite/scripts/tells.py --max-words 40 note.md
+"""),
+    ("cmd-against", {"old.md": OLD, "new.md": NEW}, """
+python skills/everwrite/scripts/tells.py new.md --against old.md
 """),
     ("cmd-tells-off", {"style.md": QUOTED}, """
 python skills/everwrite/scripts/tells.py style.md
