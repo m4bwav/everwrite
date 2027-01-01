@@ -12,7 +12,7 @@ It works in Claude Code, GitHub Copilot (VS Code and CLI), Codex, Cursor and any
 - Never invents facts while rewriting. A vague true sentence beats a specific made-up one.
 - Detect mode: asked "is this AI slop?", it lists each pattern with the line, a quote and a short fix, and doesn't guess who wrote the text.
 - Checks a rewrite against the original: which numbers, names, links and pieces of code went missing or came in.
-- Knows the newer habits too: a page that describes itself ("scroll down to"), prose that repeats the request behind it, pompous and legal wording, announcements of a number of points that then doesn't match.
+- Knows the newer habits too: a page that describes itself, prose that repeats the request behind it, pompous or legal wording, and "three reasons" in front of two.
 - Ships `scripts/tells.py`, a checker that needs only Python 3.9 or later. It reads markdown or plain text, skips code, frontmatter, comments and URLs, prints one line per hit and exits 1 while a strong tell remains. Weak hits are listed for judgment and never change the exit code. The agent reads a few lines of output instead of rereading a long document, which saves tokens and leaves evidence that the check ran.
 
 ```
