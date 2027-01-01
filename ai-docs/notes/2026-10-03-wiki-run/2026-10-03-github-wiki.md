@@ -64,4 +64,8 @@ By hand, not in the script: `claude plugin marketplace add https://github.com/m4
 - wikiwright `outputs` reads a yaml block after a line ending in a colon as output; end the lead-in with a period.
 - wikiwright `snippets` needs a sh script held in a Python string to start on its own line (`"""\` then `#!/bin/sh`).
 
+Update, 2027-01-01: every example was run again against v1.8.0 on Windows 11 (Python 3.14.6); output in
+[2027-01-01-wiki-verify.out.txt](2027-01-01-wiki-verify.out.txt). All pages matched except the run time of the
+self-test. The verifier gained the case `cmd-against`, and gap 1 of the README is closed.
+
 Related: see also the wiki itself, https://github.com/m4bwav/everwrite/wiki.
