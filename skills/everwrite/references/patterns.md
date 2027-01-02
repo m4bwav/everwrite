@@ -70,7 +70,7 @@ Repeated openings.
 - After: "She noted the door and its lock, then filed both away."
 - Merge the sentences, or reword the subject but keep the topic. Rotating in unrelated subjects just to vary the first word scatters the paragraph.
 
-Uniform rhythm. Newer models (GPT-6 era per Wikipedia, October 2026) write sentences that all fall between about 8 and 20 words, with more periods and commas. A cleanup pass that removes words and dashes makes this worse: in a blind test on blader/humanizer (issue #229) uniform-beat hits rose from 60 to 101 while vocabulary hits fell to 0. `tells.py` flags a paragraph of five or more near-equal sentences (`uniform-rhythm`, weak).
+Uniform rhythm. Newer models keep most sentences in a narrow band of lengths, with more periods and commas (one review of GPT-6 Astra, September 2026, counted about 60% of its sentences at 8 to 21 words; Wikipedia's "strict 8 to 20 word limit" came from that review and was withdrawn in December 2026). A cleanup pass that removes words and dashes makes this worse: in a blind test on blader/humanizer (issue #229) uniform-beat hits rose from 60 to 101 while vocabulary hits fell to 0. `tells.py` flags a paragraph of five or more near-equal sentences (`uniform-rhythm`, weak).
 - Before: "The parser reads each line of the input file. It stores every result in a local cache. The cache lives on the same local disk. Each new run checks that cache before parsing. Any miss goes straight back to the parser."
 - After: "The parser reads each line and caches the result on disk. Each run checks the cache first. Misses go back to the parser, which is slow."
 

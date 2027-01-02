@@ -51,7 +51,7 @@ These need company from other tells in the same passage before you act:
 - Vague association: "associated with", "connected to" where the source names the relationship.
 - Synonym cycling: "the tool", "the platform", "the solution" for one thing. Pick a name and repeat it.
 - Stacked qualifiers ("could potentially"). One hedge per claim, only for real doubt. A limiting condition ("unless", "assuming", "in this sample") is content and survives every edit; a vague quantity ("most", "often") takes the source's number if one exists, else stays, and a number is never invented. An empty "could", "may" or "might" takes the status the source gives (planned, expected, under discussion).
-- Repeated sentence openings (a paragraph that keeps one topic as its subject is fine), uniform sentence length (newer models keep nearly every sentence between 8 and 20 words; a cleanup that only removes words and dashes leaves this behind).
+- Repeated sentence openings (a paragraph that keeps one topic as its subject is fine), uniform sentence length (newer models keep most sentences in a narrow band of lengths; a cleanup that only removes words and dashes leaves this behind).
 - Writing for the wrong reader: re-explaining what the reader already knows, or opening by restating the user ("You mentioned that") or echoing the wording of the request.
 - The same thing twice in a row: a heading that repeats the heading above it or the title the host already prints (a GitHub wiki prints the file name, so `# Getting started` under it shows the title twice), or a paragraph repeated word for word. People almost never do this.
 - False agency: "the data tells us", "the decision emerged". Name who acted.
