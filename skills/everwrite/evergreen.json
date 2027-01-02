@@ -13,39 +13,39 @@
   "source": null,
   "topic": "the signs of AI-generated prose and how to write without them: pattern catalogues, humanizer skills, checkers, what current models still overuse",
   "tier": "fast",
-  "interval_days": 6.67,
-  "last_checked": "2026-12-18",
-  "next_due": "2026-12-25",
+  "interval_days": 8.89,
+  "last_checked": "2027-01-02",
+  "next_due": "2027-01-10",
   "verify_at_use": false,
   "volatile_claims": [
     {
       "claim": "Em dashes are a historical tell: Wikipedia moved the sign to Historical indicators 2026-10-07; Opus 5.5 uses 0.015 per 1,000 words (Graphite, Oct 2026); only older Claude models overuse them",
-      "checked": "2026-10-17",
+      "checked": "2027-01-02",
       "recheck_days": 60.0
     },
     {
-      "claim": "blader/humanizer (3.1.0) is the most-starred prose humanizer skill and ships no checker; maintained checkers exist outside the skills (tbhb/vale-ai-tells, berelevant-ai/slopless)",
-      "checked": "2026-10-17",
+      "claim": "blader/humanizer (5.0.2) is the most-starred prose humanizer skill and ships no checker; maintained checkers exist outside the skills (tbhb/vale-ai-tells, berelevant-ai/slopless; unarchived, no commits since early November 2026)",
+      "checked": "2027-01-02",
       "recheck_days": 30.0
     },
     {
-      "claim": "Wikipedia eras: GPT-5 words (emphasizing, enhance, highlighting, showcasing) mid-2025 to mid-2026; GPT-6 era list added Oct 2026 by a temporary account (dependable, quietly, matters, steady...)",
-      "checked": "2026-10-17",
+      "claim": "Wikipedia eras: GPT-5 words (emphasizing, enhance, highlighting, showcasing) mid-2025 to mid-2026; the GPT-6 era list added Oct 2026 by a temporary account was commented out 2026-12-23 (its source does not name the words)",
+      "checked": "2027-01-02",
       "recheck_days": 30.0
     },
     {
-      "claim": "Claude text is watermarked (SynthID-Text style, no added characters) for models from 2026-08-02; older models by December 2026; detection is a private preview",
-      "checked": "2026-10-17",
+      "claim": "Claude text is watermarked (SynthID-Text style, no added characters) for models from 2026-08-02 and for earlier models back to Opus 3 (not reliably with changed sampling settings); detection is a private preview",
+      "checked": "2027-01-02",
       "recheck_days": 30.0
     },
     {
       "claim": "OpenAI textGrain watermarks ChatGPT and Codex text for EU users (rollout from 2026-10-05; API opt-in elsewhere); detection limited to approved researchers",
-      "checked": "2026-10-17",
+      "checked": "2027-01-02",
       "recheck_days": 30.0
     },
     {
       "claim": "No public checker exists for deployed text watermarks; SynthID Detector is public since 2026-10-07 for images, video and audio only",
-      "checked": "2026-10-17",
+      "checked": "2027-01-02",
       "recheck_days": 60.0
     }
   ],
@@ -99,12 +99,18 @@
       "m": 0.3,
       "interval_after": 6.67,
       "note": "Wikipedia procedural-statements tell adopted as weak rule; cost: searches 0 · fetches 5 · tool calls 12"
+    },
+    {
+      "date": "2027-01-02",
+      "m": 0.3,
+      "interval_after": 8.89,
+      "note": "Wikipedia withdrew the GPT-6 era word list, so the 8-to-20-word claim in SKILL.md and patterns.md was corrected; humanizer 3.1.0 to 5.0.2 noted; watermark on earlier Claude models; cost: searches 15 · fetches 11 · tool calls 32"
     }
   ],
   "counts": {
     "learnings": 18,
     "changes": 41,
-    "research": 40,
+    "research": 41,
     "tests": 8
   },
   "consolidate_every": 25,

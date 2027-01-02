@@ -4,6 +4,16 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270102-2 · 2027-01-02 · Refresh notes: humanizer 5.0.2, watermarks on earlier models, search plan
+- because: R-20270102-3, R-20270102-4
+- files: RESEARCH.md (Current understanding, Open questions, Search plan), evergreen.json (volatile_claims)
+- Current understanding names blader/humanizer 5.0.2 and the watermark on earlier Claude models. Two questions for the owner went into Open questions: en dashes in numeric ranges, and three candidate weak rules. The search plan reads the humanizer changelog on every pass and lists the arXiv query that found this pass's papers.
+
+### C-20270102-1 · 2027-01-02 · Sentence length of newer models: no fixed limit
+- because: R-20270102-1
+- files: SKILL.md (Patterns, repeated sentence openings), references/patterns.md (Uniform rhythm), RESEARCH.md (Current understanding)
+- "Nearly every sentence between 8 and 20 words" became "most sentences in a narrow band of lengths". Wikipedia withdrew the line the number came from, and its source counts about 60% of sentences at 8 to 21 words. No rule in the checker used the number.
+
 ### C-20261223-6 · 2026-12-23 · Release 1.8.0
 - because: C-20261222-1, C-20261223-2, C-20261223-3, C-20261223-4, C-20261223-5
 - files: plugin.json, .claude-plugin/plugin.json (version)
